@@ -1509,6 +1509,29 @@
       "path": "packs/stbu/standard.json"
     },
     {
+      "id": "swpu",
+      "name": "西南石油大学教务",
+      "description": "西南石油大学教务系统（金智 jwapp，支持成都校本部及同一教务平台校区）：点「前往获取」打开学校官方教务登录页，完成登录进入教务首页后点「导入」带入 Cookie，按学期同步整学期课表，查询全部学期成绩与考试/考核安排。若 Cookie 失效，重新「前往获取」登录导入即可。",
+      "version": "1.0.0",
+      "maintainer": "p3049288904",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/swpu/standard.json"
+    },
+    {
       "id": "sxnu",
       "name": "山西师范大学",
       "description": "山西师范大学教务系统。通过微信或企业微信扫码、学工号推送登录，支持学期课表、成绩和考试安排查询。",
