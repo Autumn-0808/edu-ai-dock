@@ -2,13 +2,13 @@
   "protocol_version": 2,
   "id": "gdpi",
   "name": "广东理工职业学院",
-  "description": "广东理工职业学院正方新版教务（jwgl.gdpi.edu.cn）：学号密码自动登录，同步学期课表、成绩与考试安排。",
+  "description": "广东理工职业学院正方新版教务（jwgl.gdpi.edu.cn）。学校已关闭教务本地密码登录：请在服务大厅用学号密码登录，进入「理工教务管理系统 → 进入服务」后，复制教务页面的完整 Cookie 填入；自动同步当前学期课表，并查询成绩与考试安排。",
   "version": "1.0.0",
   "maintainer": "社区贡献者",
   "category": "school",
   "fields": [
     {
-      "key": "username",
+      "key": "xh",
       "label": "学号",
       "kind": "text",
       "required": true,
@@ -16,8 +16,8 @@
       "group": "账号配置"
     },
     {
-      "key": "password",
-      "label": "教务密码",
+      "key": "cookie",
+      "label": "Cookie",
       "kind": "secret",
       "required": true,
       "default": "",
@@ -39,14 +39,16 @@
     "xqmValue": "termNo",
     "termName": "xnmValue + '-' + xqmValue",
     "fallbackTerms": "flatMap(xqmOptions, fn(q) { trim(str(q)) == xqmValue ? [] : [{'xnmValue': year, 'xqmValue': trim(str(q))}] })",
-    "jwBase": "regexReplace(trim(baseUrl), '/+$', '')",
-    "jwLoginUrl": "jwBase + '/xtgl/login_slogin.html'"
+    "jwBase": "regexReplace(trim(baseUrl), '/+$', '')"
   },
   "prepare": [
     {
       "request": {
         "method": "GET",
         "url": "jwBase + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'",
+        "headers": {
+          "Cookie": "trim(cookie)"
+        },
         "raw": true
       },
       "check": "contains(body, 'xnm') && contains(body, 'xqm')",
@@ -63,6 +65,7 @@
         "method": "POST",
         "url": "jwBase + '/kbcx/xskbcxZccx_cxZcByXnxq.html?gnmkdm=N2154'",
         "headers": {
+          "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "Referer": "jwBase + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'"
@@ -100,8 +103,9 @@
       "action": "同步学期课表",
       "request": {
         "method": "POST",
-        "url": "jwBase + '/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151'",
+        "url": "jwBase + '/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151&su=' + xh",
         "headers": {
+          "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "Referer": "jwBase + '/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151'"
@@ -149,7 +153,7 @@
         "maxTries": 4
       },
       "check": "body != null && substring(trim(str(body)), 0, 1) == '{'",
-      "message": "contains(str(body), 'login_slogin') || contains(str(body), 'id=\"yhm\"') ? '登录状态已失效，请重新同步' : ''",
+      "message": "contains(str(body), 'login_slogin') || contains(str(body), 'id=\"yhm\"') ? '登录状态已失效，请重新获取 Cookie' : ''",
       "error": "课表接口返回异常，请稍后重试",
       "timeSlots": "[{'number': 1, 'start': '08:40', 'end': '09:20'}, {'number': 2, 'start': '09:30', 'end': '10:10'}, {'number': 3, 'start': '10:25', 'end': '11:05'}, {'number': 4, 'start': '11:15', 'end': '11:55'}, {'number': 5, 'start': '14:30', 'end': '15:10'}, {'number': 6, 'start': '15:20', 'end': '16:00'}, {'number': 7, 'start': '16:15', 'end': '16:55'}, {'number': 8, 'start': '17:05', 'end': '17:45'}, {'number': 9, 'start': '18:30', 'end': '19:10'}, {'number': 10, 'start': '19:50', 'end': '20:30'}]"
     },
@@ -162,6 +166,7 @@
         "method": "POST",
         "url": "jwBase + '/cjcx/cjcx_cxDgXscj.html?doType=query&gnmkdm=N305005'",
         "headers": {
+          "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "Referer": "jwBase + '/cjcx/cjcx_cxXsgrcj.html?doType=query&gnmkdm=N305005'"
@@ -242,6 +247,7 @@
         "method": "POST",
         "url": "jwBase + '/kwgl/kscx_cxXsksxxIndex.html?doType=query&gnmkdm=N358105'",
         "headers": {
+          "Cookie": "trim(cookie)",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "Referer": "jwBase + '/kwgl/kscx_cxXsksxxIndex.html?doType=query&gnmkdm=N358105'"
@@ -308,110 +314,5 @@
         "maxPages": 5
       }
     }
-  ],
-  "login": {
-    "attempts": 1,
-    "sessionTtlMinutes": 15,
-    "steps": [
-      {
-        "request": {
-          "method": "GET",
-          "url": "jwLoginUrl",
-          "raw": true,
-          "manualRedirect": true,
-          "acceptHttpError": true,
-          "headers": {
-            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
-          }
-        },
-        "check": "contains(body, 'id=\"csrftoken\"') && contains(body, 'id=\"yhm\"')",
-        "message": "let m = regexFirst(body, 'id=\"tips\"[^>]*>([^<]+)', 1); trim(m)",
-        "error": "教务登录页加载失败，请检查网络后重试",
-        "outputs": [
-          [
-            "jwCsrf",
-            "regexFirst(regexFirst(body, '<input[^>]*id=\"csrftoken\"[^>]*>', 0), 'value=\"([^\"]*)\"', 1)"
-          ]
-        ]
-      },
-      {
-        "request": {
-          "method": "GET",
-          "url": "jwBase + '/xtgl/login_getPublicKey.html?time=' + randomString('0123456789', 13)",
-          "headers": {
-            "Accept": "'application/json, text/javascript, */*; q=0.01'",
-            "X-Requested-With": "'XMLHttpRequest'",
-            "Referer": "jwLoginUrl"
-          }
-        },
-        "check": "len(str(body['modulus'])) > 0 && len(str(body['exponent'])) > 0",
-        "error": "获取教务登录公钥失败",
-        "outputs": [
-          [
-            "modulus",
-            "str(body['modulus'])"
-          ],
-          [
-            "exponent",
-            "str(body['exponent'])"
-          ]
-        ]
-      },
-      {
-        "request": {
-          "method": "POST",
-          "url": "jwLoginUrl + '?time=' + randomString('0123456789', 13)",
-          "contentType": "application/x-www-form-urlencoded",
-          "raw": true,
-          "manualRedirect": true,
-          "acceptHttpError": true,
-          "headers": {
-            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
-            "Origin": "jwBase",
-            "Referer": "jwLoginUrl"
-          },
-          "vars": [
-            [
-              "jwPwd",
-              "rsaEncrypt(password, hexDecodeBytes('30819f300d06092a864886f70d010101050003818d00308189028181' + hexEncode(base64DecodeBytes(modulus)) + '0203' + hexEncode(base64DecodeBytes(exponent))))"
-            ]
-          ],
-          "body": [
-            [
-              "csrftoken",
-              "jwCsrf"
-            ],
-            [
-              "language",
-              "'zh_CN'"
-            ],
-            [
-              "yhm",
-              "trim(username)"
-            ],
-            [
-              "mm",
-              "jwPwd"
-            ],
-            [
-              "mm",
-              "jwPwd"
-            ],
-            [
-              "mmsfjm",
-              "'1'"
-            ]
-          ]
-        },
-        "check": "contains(finalUrl, 'index_initMenu') || contains(body, 'index_initMenu')",
-        "message": "let m = regexFirst(body, 'id=\"tips\"[^>]*>([^<]+)', 1); len(trim(m)) > 0 ? trim(m) : (contains(body, '密码') ? '密码错误' : (contains(body, '验证码') ? '验证码错误' : ''))",
-        "error": "教务登录失败：请检查学号与密码是否正确"
-      }
-    ],
-    "success": "contains(finalUrl, 'index_initMenu') || contains(body, 'index_initMenu')",
-    "message": "let m = regexFirst(body, 'id=\"tips\"[^>]*>([^<]+)', 1); trim(m)",
-    "stop": "contains(body, '用户名或密码不正确') || contains(body, '密码错误') || contains(body, '验证码') || contains(body, '锁定') || contains(body, '冻结')",
-    "error": "教务登录失败：请检查学号与密码是否正确，或稍后重试",
-    "sessionExpired": "httpStatus == 401 || contains(finalUrl, 'login_slogin') || (contains(body, 'id=\"yhm\"') && contains(body, 'id=\"csrftoken\"'))"
-  }
+  ]
 }
