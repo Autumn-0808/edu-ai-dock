@@ -1314,6 +1314,29 @@
       }
     },
     {
+      "id": "ccsut",
+      "name": "长沙工业学院教务",
+      "description": "长沙工业学院超星教务（tls.ccsut.cn）。网页登录后导入 Cookie，自动读取学生标识与校区，按校历同步学期课表与作息，查询成绩与考试安排。校外访问需先连接学校 aTrust 零信任 VPN。",
+      "version": "1.0.0",
+      "maintainer": "社区贡献者",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/ccsut/standard.json"
+    },
+    {
       "id": "dlpu_ysxx",
       "name": "大连工业大学艺术与信息工程学院",
       "description": "大连工业大学艺术与信息工程学院强智教务（jsxsd）适配：学号 + 密码自动登录，按教学周历同步整学期课表与学期考试安排；课表按各大节独立显示，不合并相邻课程。",
