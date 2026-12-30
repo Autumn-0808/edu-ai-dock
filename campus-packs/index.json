@@ -1479,7 +1479,7 @@
       "name": "浙大城市学院教务（正方 V9）",
       "description": "浙大城市学院正方 V9 教务：使用学号与密码自动登录，读取当前学年学期与校历并同步学期课表。",
       "version": "1.0.0",
-      "maintainer": "社区贡献者",
+      "maintainer": "toshangG",
       "category": "school",
       "capabilities": [
         {
