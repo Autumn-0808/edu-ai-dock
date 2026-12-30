@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "credits",
+  "capability": "credits",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": "<!doctype html><html><body><ul><li fxfyqjd_id=\"\" class=\"item\"><div class=\"title\" xfyqjd_id=\"1001\">通识课程</div><p class=\"title1\" yqzdxf=\"40\" yxxf=\"30\">\"通识课程\"&nbsp;要求学分：40</p></li><li fxfyqjd_id=\"1001\" class=\"item\"><div class=\"title\" xfyqjd_id=\"1002\">人文社科</div><p class=\"title1\" yqzdxf=\"10\" yxxf=\"8\">\"人文社科\"&nbsp;要求学分：10</p></li><li fxfyqjd_id=\"\" class=\"item\"><div class=\"title\" xfyqjd_id=\"1003\">专业课程</div><p class=\"title1\" yqzdxf=\"60\" yxxf=\"50\">专业课程&nbsp;要求学分：60</p></li></ul></body></html>"
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "title": "人文社科",
+        "fields": {
+          "required": "10",
+          "done": "8",
+          "group": "毕业学分要求"
+        }
+      },
+      {
+        "title": "专业课程",
+        "fields": {
+          "required": "60",
+          "done": "50",
+          "group": "毕业学分要求"
+        }
+      }
+    ]
+  }
+}
