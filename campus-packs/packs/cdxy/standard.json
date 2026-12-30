@@ -2,9 +2,9 @@
   "protocol_version": 2,
   "id": "cdxy",
   "name": "常德学院教务（正方 V9）",
-  "description": "常德学院正方 V9 教务：自动登录学号密码，自动匹配当前学年学期并按校历同步学期课表与节次作息，查询成绩与考试安排。",
-  "version": "1.1.0",
-  "maintainer": "社区贡献者",
+  "description": "常德学院正方 V9 教务（仅校园网访问，默认 http://172.16.12.13/jwglxt）：自动登录学号密码，自动匹配当前学年学期并按校历同步学期课表与节次作息，查询成绩与考试安排。",
+  "version": "1.0.0",
+  "maintainer": "hdusgns",
   "category": "school",
   "fields": [
     {
@@ -43,11 +43,14 @@
     "jwOrigin": "regexFirst(jwBase, '^https?://[^/]+', 0)",
     "jwBase": "let u = trim(baseUrl); let i = indexOf(u, '/jwglxt'); let v = i > 0 ? substring(u, 0, i + 7) : regexReplace(u, '/+$', '') + '/jwglxt'; v",
     "rsaPwd": "fn(pwd, modulus, exponent) { let m = hexEncode(base64DecodeBytes(modulus)); let e = hexEncode(base64DecodeBytes(exponent)); let hi = indexOf('89abcdef', charAt(m, 0)) >= 0; let n = len(m) == 258 ? m : (hi ? '00' + m : m); let prefix = len(n) == 258 ? '30819f300d06092a864886f70d010101050003818d00308189028181' : '30819e300d06092a864886f70d010101050003818c00308188028180'; rsaEncrypt(pwd, hexDecodeBytes(prefix + n + '0203' + e)) }",
-    "isArray": "fn(v) { v == [] || (substring(str(v), 0, 1) == '[' && has(v, v[0])) }",
+    "isArray": "fn(v) { v == [] || (v != null && v != str(v) && substring(trim(str(v)), 0, 1) == '[') }",
     "hasRows": "fn(obj, key) { let s = str(obj); obj != s && substring(s, 0, 1) == '{' && isArray(obj[key]) }",
-    "calendarDate": "fn(r) { regexFirst(pick(r, ['rq']) + ' ' + pick(r, ['zcrq']), '\\\\d{4}-\\\\d{2}-\\\\d{2}', 0) }",
+    "calendarDate": "fn(r) { regexFirst(pick(r, ['rq']) + ' ' + pick(r, ['zcrq']) + ' ' + pick(r, ['ksrq']), '\\d{4}-\\d{2}-\\d{2}', 0) }",
     "weekday": "fn(r) { let day = regexFirst(pick(r, ['xqj']), '^0?[1-7]$', 0); day != '' ? int(day) : 0 }",
-    "parseSections": "fn(v) { let t = replace(replace(str(v), '第', ''), '节', ''); let r = sections(t, ''); r != null ? r : (len(regexFirst(trim(t), '^[0-9]+$', 0)) > 0 ? [int(trim(t)), int(trim(t))] : null) }"
+    "parseSections": "fn(v) { let raw = replace(replace(replace(replace(replace(replace(replace(str(v), '第', ''), '节', ''), '至', '-'), '～', '-'), '~', '-'), '—', '-'), '－', '-'); let s = sections(raw, ''); s != null ? s : (regexFirst(trim(raw), '^[0-9]+$', 0) != '' ? [int(raw), int(raw)] : null) }",
+    "weeksOf": "fn(v) { let raw = replace(replace(replace(replace(replace(replace(replace(str(v), '第', ''), '周', ''), '；', ','), ';', ','), '、', ','), '至', '-'), '，', ','); let norm = replace(replace(replace(replace(raw, '～', '-'), '~', '-'), '—', '-'), '－', '-'); weekRanges(norm) }",
+    "timePart": "fn(v) { clockTime(regexFirst(trim(str(v)), '^([0-9]{1,2}:[0-9]{2})', 1)) }",
+    "slotNo": "fn(v) { let t = replace(replace(trim(str(v)), '第', ''), '节', ''); regexFirst(t, '^[0-9]+$', 0) != '' ? int(t) : 0 }"
   },
   "prepare": [
     {
@@ -101,7 +104,7 @@
         ],
         [
           "weekCount",
-          "let n = len(body); n > 0 ? n : 20"
+          "let n = len(body); n >= 1 && n <= 30 ? n : 20"
         ]
       ]
     },
@@ -129,7 +132,7 @@
       "outputs": [
         [
           "timeSlots",
-          "isArray(body) ? map(filter(body, fn(x) { let n = regexFirst(trim(str(pick(x, ['jcmc']))), '^[0-9]+$', 0); let s = clockTime(pick(x, ['qssj'])); let e = clockTime(pick(x, ['jssj'])); len(n) > 0 && s != '' && e != '' }), fn(x) { toMap([['number', int(trim(str(pick(x, ['jcmc']))))], ['start', clockTime(pick(x, ['qssj']))], ['end', clockTime(pick(x, ['jssj']))]]) }) : []"
+          "isArray(body) ? map(filter(body, fn(x) { let n = slotNo(pick(x, ['jcmc'])); let s = timePart(pick(x, ['qssj'])); let e = timePart(pick(x, ['jssj'])); n >= 1 && n <= 30 && s != '' && e != '' && e > s }), fn(x) { toMap([['number', slotNo(pick(x, ['jcmc']))], ['start', timePart(pick(x, ['qssj']))], ['end', timePart(pick(x, ['jssj']))]]) }) : []"
         ]
       ]
     }
@@ -174,16 +177,16 @@
             "Referer": "jwLoginUrl"
           }
         },
-        "check": "len(str(body['modulus'])) > 0 && len(str(body['exponent'])) > 0",
+        "check": "body != null && body != str(body) && len(str(pick(body, ['modulus']))) > 0 && len(str(pick(body, ['exponent']))) > 0",
         "error": "获取教务登录公钥失败",
         "outputs": [
           [
             "modulus",
-            "str(body['modulus'])"
+            "str(pick(body, ['modulus']))"
           ],
           [
             "exponent",
-            "str(body['exponent'])"
+            "str(pick(body, ['exponent']))"
           ]
         ]
       },
@@ -217,11 +220,7 @@
             ],
             [
               "yhm",
-              "trim(username)"
-            ],
-            [
-              "mm",
-              "jwPwd"
+              "str(username)"
             ],
             [
               "mm",
@@ -251,7 +250,7 @@
       "action": "同步学期课表",
       "request": {
         "method": "POST",
-        "url": "jwBase + '/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151&su=' + trim(username)",
+        "url": "jwBase + '/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151&su=' + urlEncode(str(username))",
         "headers": {
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
@@ -293,10 +292,10 @@
       "mergeAdjacent": true,
       "totalWeeks": "int(weekCount)",
       "term": "termName",
-      "maxSections": "len(timeSlots) > 0 ? len(timeSlots) : 10",
+      "maxSections": "min(max(len(timeSlots), 10), 30)",
       "timeSlots": "timeSlots",
       "startDate": "trim(str(semesterStartDate))",
-      "rows": "filter(body['kbList'], fn(r) { let sec = parseSections(pick(r, ['jcor', 'jcs', 'jc'])); let w = weekRanges(replace(str(pick(r, ['zcd'])), '第', '')); weekday(r) > 0 && len(trim(str(pick(r, ['kcmc'])))) > 0 && sec != null && len(w) > 0 })",
+      "rows": "filter(body['kbList'], fn(r) { let sec = parseSections(pick(r, ['jcor', 'jcs', 'jc'])); let w = weeksOf(pick(r, ['zcd'])); weekday(r) > 0 && len(trim(str(pick(r, ['kcmc'])))) > 0 && sec != null && len(w) > 0 })",
       "row": {
         "name": "trim(str(pick(row, ['kcmc'])))",
         "code": "trim(str(pick(row, ['kch', 'kcbh', 'kcbm'])))",
@@ -306,7 +305,7 @@
         "sections": "parseSections(pick(row, ['jcor', 'jcs', 'jc']))",
         "note": "trim(str(pick(row, ['xqmc'])))",
         "day": "weekday(row)",
-        "weeks": "weekRanges(replace(str(pick(row, ['zcd'])), '第', ''))"
+        "weeks": "weeksOf(pick(row, ['zcd']))"
       },
       "fallback": {
         "candidates": "fallbackTerms",
@@ -393,7 +392,7 @@
       ],
       "pagination": {
         "size": 100,
-        "total": "let t = pick(body, ['totalResult']); len(trim(t)) > 0 ? int(t) : 0",
+        "total": "let t = pick(body, ['totalResult']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
         "maxPages": 20
       }
     },
@@ -472,7 +471,7 @@
       ],
       "pagination": {
         "size": 100,
-        "total": "let t = pick(body, ['totalResult', 'totalresult']); len(trim(t)) > 0 ? int(t) : 0",
+        "total": "let t = pick(body, ['totalResult', 'totalresult']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
         "maxPages": 5
       }
     }

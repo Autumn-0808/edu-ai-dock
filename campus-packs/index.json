@@ -1339,9 +1339,9 @@
     {
       "id": "cdxy",
       "name": "常德学院教务（正方 V9）",
-      "description": "常德学院正方 V9 教务：自动登录学号密码，自动匹配当前学年学期并按校历同步学期课表与节次作息，查询成绩与考试安排。",
-      "version": "1.1.0",
-      "maintainer": "社区贡献者",
+      "description": "常德学院正方 V9 教务（仅校园网访问，默认 http://172.16.12.13/jwglxt）：自动登录学号密码，自动匹配当前学年学期并按校历同步学期课表与节次作息，查询成绩与考试安排。",
+      "version": "1.0.0",
+      "maintainer": "hdusgns",
       "category": "school",
       "capabilities": [
         {
