@@ -87,7 +87,7 @@
     "finalUrl": "https://deanservices.swpu.edu.cn/jwapp/sys/wdkwapp/api/wdks/queryMyExamArrangeMent.do"
   },
   "expect": {
-    "count": 3,
+    "count": 4,
     "items": [
       {
         "title": "示例笔试课甲",
@@ -114,6 +114,10 @@
           "examName": "体质测试",
           "note": "考核截止时间：2100年01月04日 09:00(星期一) ｜ 按班级通知完成"
         }
+      },
+      {
+        "title": "未排考示例课",
+        "fields": {}
       }
     ]
   }
