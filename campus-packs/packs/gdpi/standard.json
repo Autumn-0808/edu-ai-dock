@@ -283,7 +283,7 @@
         },
         {
           "label": "时间",
-          "expr": "pick(row, ['kssj', 'ksqssj'])",
+          "expr": "let t = trim(str(pick(row, ['kssj', 'ksqssj']))); replace(replace(t, '(', ' '), ')', '')",
           "key": "time"
         },
         {
