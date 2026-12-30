@@ -1333,6 +1333,33 @@
       "path": "packs/dlpu_ysxx/standard.json"
     },
     {
+      "id": "gdpi",
+      "name": "广东理工职业学院",
+      "description": "广东理工职业学院正方新版教务（jwgl.gdpi.edu.cn）。学校已关闭教务本地密码登录：请在服务大厅用学号密码登录，进入「理工教务管理系统 → 进入服务」后，复制教务页面的完整 Cookie 填入；自动同步当前学期课表，并查询成绩、考试安排与学分要求。",
+      "version": "1.1.0",
+      "maintainer": "社区贡献者",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        },
+        {
+          "id": "credits",
+          "title": "学分进度"
+        }
+      ],
+      "path": "packs/gdpi/standard.json"
+    },
+    {
       "id": "gdsspt",
       "name": "广东松山职业技术学院教务",
       "description": "广东松山职业技术学院强智教务系统（jsxsd）：点击「前往获取」完成统一身份认证（CAS）登录并导入 Cookie，支持学期课表（自动识别学期与去除（临）（莲）并前置教学楼）、成绩查询与考试安排。",
