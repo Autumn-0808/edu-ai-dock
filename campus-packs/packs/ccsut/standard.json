@@ -3,7 +3,7 @@
   "id": "ccsut",
   "name": "长沙工业学院教务",
   "version": "1.0.0",
-  "maintainer": "社区贡献者",
+  "maintainer": "shuying0910",
   "category": "school",
   "description": "长沙工业学院超星教务（tls.ccsut.cn）。网页登录后导入 Cookie，自动读取学生标识与校区，按校历同步学期课表与作息，查询成绩与考试安排。校外访问需先连接学校 aTrust 零信任 VPN。",
   "fields": [
@@ -29,14 +29,19 @@
     "validTimeSlots": "fn(list) {\n  let items = list == null ? [] : filter(list, fn(x) {\n    let n = regexFirst(trim(str(x['jc'])), '^[0-9]+$', 0);\n    let st = timeOfDay(x['kssj']);\n    let en = timeOfDay(x['jssj']);\n    n != '' && int(n) >= 1 && int(n) <= 30 && st != '' && en != '' && en > st\n  });\n  map(items, fn(x) { {number: int(x['jc']), start: timeOfDay(x['kssj']), end: timeOfDay(x['jssj'])} })\n}",
     "bodyMsg": "fn(b) {\n  b == null ? '' : (b == str(b) ? regexFirst(str(b), '\"msg\"\\\\s*:\\\\s*\"([^\"]*)\"', 1) : (b['msg'] == null ? '' : str(b['msg'])))\n}",
     "calendarField": "fn(key) {\n  let d = body != null && body != str(body) && body['data'] != null ? body['data'] : null;\n  let v = d == null ? null : d[key];\n  v == null ? [] : v\n}",
-    "calWeekCount": "let z = calendarField('zclist'); let n = len(z); n > 0 ? n : 20",
-    "calStartDate": "let z = calendarField('zclist'); len(z) > 0 ? substring(trim(str(z[0]['minrq'])), 0, 10) : ''",
+    "calWeekCount": "let z = calendarField('zclist'); let nums = map(filter(z, fn(x) { regexFirst(trim(str(x['zc'])), '^[0-9]+$', 0) != '' }), fn(x) { int(trim(str(x['zc']))) }); let mx = flatMap(range(1, 31), fn(n) { has(nums, n) && len(filter(nums, fn(v) { v > n })) == 0 ? [n] : [] }); len(mx) > 0 ? mx[0] : (len(z) > 0 ? len(z) : 20)",
+    "calStartDate": "let z = calendarField('zclist'); let hit = filter(z, fn(x) { regexFirst(trim(str(x['zc'])), '^[0-9]+$', 0) != '' && int(trim(str(x['zc']))) == 1 }); let first = len(hit) > 0 ? hit[0] : (len(z) > 0 ? z[0] : toMap([])); len(z) > 0 ? substring(trim(str(first['minrq'])), 0, 10) : ''",
     "termOverride": "''",
     "preferredTerm": "len(trim(str(termOverride))) > 0 ? trim(str(termOverride)) : trim(str(curTerm))",
     "dateTerm": "academicTerm(today())['id']",
     "previousTerm": "fn(t) {\n  let p = split(trim(str(t)), '-');\n  len(p) < 3 ? '' : (p[2] == '1' ? str(int(p[0]) - 1) + '-' + p[0] + '-2' : p[0] + '-' + p[1] + '-1')\n}",
     "fallbackTermCandidates": "let cur = trim(str(preferredTerm)); let p1 = previousTerm(cur); let p2 = previousTerm(p1); let date = dateTerm; filter([date, p1 == date ? '' : p1, p2 == date ? '' : p2], fn(t) { t != '' && t != cur })",
-    "isArray": "fn(v) { v == [] || (substring(str(v), 0, 1) == '[' && has(v, v[0])) }"
+    "isArray": "fn(v) { v == [] || (v != null && v != str(v) && substring(trim(str(v)), 0, 1) == '[') }",
+    "cookieValue": "regexReplace(regexReplace(trim(str(cookie)), '(?i)^cookie\\s*:\\s*', ''), '[\\r\\n]+', '')",
+    "inputValue": "fn(html, name) { let t1 = regexFirst(html, '(?i)<input\\b[^>]*\\bid\\s*=\\s*[\"\\']' + name + '[\"\\'][^>]*>', 0); let v1 = regexFirst(t1, '(?i)\\bvalue\\s*=\\s*[\"\\']([^\"\\']*)', 1); let t2 = regexFirst(html, '(?i)<input\\b[^>]*\\bname\\s*=\\s*[\"\\']' + name + '[\"\\'][^>]*>', 0); let v2 = regexFirst(t2, '(?i)\\bvalue\\s*=\\s*[\"\\']([^\"\\']*)', 1); len(trim(v1)) > 0 ? trim(v1) : trim(v2) }",
+    "isRecordRows": "fn(b) { b != null && b != str(b) && substring(trim(str(b)), 0, 1) == '{' && (isArray(b['data']) || isArray(b['rows']) || isArray(b['results']) || isArray(b['list'])) }",
+    "rowWeeks": "fn(row) { let a = weekRanges(pick(row, ['zcstr'])); len(a) > 0 ? a : weekRanges(pick(row, ['zc'])) }",
+    "isEmptyRecordPage": "fn(b) { let t = trim(str(pick(b, ['total']))); regexFirst(t, '^[0-9]+$', 0) != '' && int(t) == 0 }"
   },
   "prepare": [
     {
@@ -44,22 +49,22 @@
         "method": "GET",
         "url": "jwBase + '/xsd/pkgl/xskb/queryKbForXsd'",
         "headers": {
-          "Cookie": "trim(cookie)"
+          "Cookie": "cookieValue"
         },
         "raw": true,
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && regexFirst(body, 'id\\\\s*=\\\\s*\"xhid\"[^>]*value\\\\s*=\\\\s*\"([^\"]+)\"', 1) != '' && regexFirst(body, 'id\\\\s*=\\\\s*\"xqdm\"[^>]*value\\\\s*=\\\\s*\"([^\"]+)\"', 1) != ''",
+      "check": "httpStatus == 200 && len(inputValue(body, 'xhid')) > 0 && len(inputValue(body, 'xqdm')) > 0",
       "message": "contains(finalUrl, 'modifyPwd') ? '教务账号密码强度不足被要求修改密码：请在「前往获取」页面按提示修改密码后重新登录并导入 Cookie' : (contains(finalUrl, '/admin/login') || contains(finalUrl, '/cas') || contains(bodyMsg(body), '登录超时') ? '教务登录已失效，请点击「前往获取」重新登录并导入 Cookie' : bodyMsg(body))",
       "error": "读取教务课表页面失败：请点击「前往获取」登录教务并导入 Cookie",
       "outputs": [
         [
           "xhid",
-          "regexFirst(body, 'id\\\\s*=\\\\s*\"xhid\"[^>]*value\\\\s*=\\\\s*\"([^\"]+)\"', 1)"
+          "inputValue(body, 'xhid')"
         ],
         [
           "xqdm",
-          "regexFirst(body, 'id\\\\s*=\\\\s*\"xqdm\"[^>]*value\\\\s*=\\\\s*\"([^\"]+)\"', 1)"
+          "inputValue(body, 'xqdm')"
         ]
       ]
     },
@@ -68,7 +73,7 @@
         "method": "GET",
         "url": "jwBase + '/xsd/xsdcjcx/getCurrentXnxq'",
         "headers": {
-          "Cookie": "trim(cookie)",
+          "Cookie": "cookieValue",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'"
         },
@@ -89,7 +94,7 @@
         "method": "GET",
         "url": "jwBase + '/api/getZclistByXnxq'",
         "headers": {
-          "Cookie": "trim(cookie)",
+          "Cookie": "cookieValue",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'"
         },
@@ -126,7 +131,10 @@
           "semesterSlots",
           "validTimeSlots(calendarField('jcsjszList'))"
         ]
-      ]
+      ],
+      "check": "httpStatus == 200 && body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' && (body['ret'] == null || str(body['ret']) == '0') && body['data'] != null && body['data'] != str(body['data']) && substring(trim(str(body['data'])), 0, 1) == '{'",
+      "message": "contains(finalUrl, 'modifyPwd') ? '教务账号密码强度不足被要求修改密码：请在「前往获取」页面按提示修改密码后重新登录并导入 Cookie' : (contains(finalUrl, '/admin/login') || contains(finalUrl, '/cas') || contains(bodyMsg(body), '登录超时') ? '教务登录已失效，请点击「前往获取」重新登录并导入 Cookie' : bodyMsg(body))",
+      "error": "获取校历与作息失败：请点击「前往获取」重新登录并导入 Cookie"
     }
   ],
   "capabilities": [
@@ -139,7 +147,7 @@
         "method": "GET",
         "url": "jwBase + '/xsd/pkgl/xskb/sdpkkbList'",
         "headers": {
-          "Cookie": "trim(cookie)",
+          "Cookie": "cookieValue",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'"
         },
@@ -168,7 +176,8 @@
             "xskbxslx",
             "'0'"
           ]
-        ]
+        ],
+        "acceptHttpError": true
       },
       "once": true,
       "mergeAdjacent": true,
@@ -183,19 +192,20 @@
         "name": "trim(stripTags(str(pick(row, ['kcmc']))))",
         "code": "trim(str(pick(row, ['jxbid'])))",
         "group": "''",
-        "teacher": "trim(str(pick(row, ['tmc'])))",
-        "room": "trim(str(pick(row, ['croommc'])))",
+        "teacher": "trim(stripTags(str(pick(row, ['tmc']))))",
+        "room": "trim(stripTags(str(pick(row, ['croommc']))))",
         "sections": "let p = int(pick(row, ['djc'])); [p, p]",
         "note": "''",
         "day": "int(pick(row, ['xingqi']))",
-        "weeks": "weekRanges(pick(row, ['zcstr', 'zc']))"
+        "weeks": "rowWeeks(row)"
       },
       "fallback": {
         "candidates": "map(fallbackTermCandidates, fn(t) { {termOverride: t} })",
         "maxTries": 3
       },
-      "check": "httpStatus == 200 && (body['ret'] == null || str(body['ret']) == '0') && isArray(body['data'])",
-      "error": "课表查询失败，请重新登录教务后再试"
+      "check": "httpStatus == 200 && body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' && (body['ret'] == null || str(body['ret']) == '0') && isArray(body['data'])",
+      "error": "课表查询失败，请重新登录教务后再试",
+      "message": "contains(bodyMsg(body), '登录超时') ? '教务登录已失效，请点击「前往获取」重新登录并导入 Cookie' : bodyMsg(body)"
     },
     {
       "id": "grades",
@@ -206,7 +216,7 @@
         "method": "GET",
         "url": "jwBase + '/xsd/xsdcjcx/xsdQueryXscjList'",
         "headers": {
-          "Cookie": "trim(cookie)",
+          "Cookie": "cookieValue",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'"
         },
@@ -232,13 +242,13 @@
       },
       "pagination": {
         "size": 200,
-        "total": "int(pick(body, ['total']))",
+        "total": "let t = pick(body, ['total']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
         "maxPages": 10
       },
-      "check": "httpStatus == 200 && body != null && body != str(body) && str(body['ret']) == '0' && body['total'] != null",
+      "check": "httpStatus == 200 && body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' && (isRecordRows(body) || isEmptyRecordPage(body)) && (body['ret'] == null || str(body['ret']) == '0') && body['total'] != null",
       "message": "contains(bodyMsg(body), '登录超时') ? '教务登录已失效，请点击「前往获取」重新登录并导入 Cookie' : bodyMsg(body)",
       "error": "查询成绩失败：请点击「前往获取」重新登录教务并导入 Cookie",
-      "rows": "let all = largestRows(body);\nfilter(all, fn(r) {\n  trim(stripTags(str(pick(r, ['kcmc'])))) != '' && trim(str(pick(r, ['zhcj', 'tscjzwmc']))) != ''\n})",
+      "rows": "largestRows(body)",
       "rowTitle": "trim(stripTags(str(pick(row, ['kcmc']))))",
       "columns": [
         {
@@ -282,7 +292,7 @@
         "method": "POST",
         "url": "jwBase + '/xsd/kwglXsdKscx/ajaxXsksList?gridtype=jqgrid'",
         "headers": {
-          "Cookie": "trim(cookie)",
+          "Cookie": "cookieValue",
           "X-Requested-With": "'XMLHttpRequest'",
           "Accept": "'application/json, text/javascript, */*; q=0.01'"
         },
@@ -297,16 +307,16 @@
           ],
           [
             "page.size",
-            "'200'"
+            "str(pageSize)"
           ],
           [
             "page.pn",
-            "'1'"
+            "str(page)"
           ]
         ],
         "acceptHttpError": true
       },
-      "check": "httpStatus == 200 && body != null && body != str(body) && str(body['ret']) == '0' && body['total'] != null",
+      "check": "httpStatus == 200 && body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' && (isRecordRows(body) || isEmptyRecordPage(body)) && (body['ret'] == null || str(body['ret']) == '0') && body['total'] != null",
       "message": "contains(bodyMsg(body), '登录超时') ? '教务登录已失效，请点击「前往获取」重新登录并导入 Cookie' : bodyMsg(body)",
       "error": "查询考试安排失败：请点击「前往获取」重新登录教务并导入 Cookie",
       "rows": "largestRows(body)",
@@ -332,7 +342,12 @@
           "expr": "pick(row, ['zwh'])",
           "key": "seat"
         }
-      ]
+      ],
+      "pagination": {
+        "size": 200,
+        "total": "let t = pick(body, ['total']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
+        "maxPages": 10
+      }
     }
   ]
 }

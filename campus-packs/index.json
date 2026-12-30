@@ -1318,7 +1318,7 @@
       "name": "长沙工业学院教务",
       "description": "长沙工业学院超星教务（tls.ccsut.cn）。网页登录后导入 Cookie，自动读取学生标识与校区，按校历同步学期课表与作息，查询成绩与考试安排。校外访问需先连接学校 aTrust 零信任 VPN。",
       "version": "1.0.0",
-      "maintainer": "社区贡献者",
+      "maintainer": "shuying0910",
       "category": "school",
       "capabilities": [
         {
