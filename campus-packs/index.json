@@ -1370,14 +1370,26 @@
     {
       "id": "cqupt",
       "name": "重庆邮电大学教务",
-      "description": "重庆邮电大学教务在线（jwzx.cqupt.edu.cn）：在应用内打开教务在线，用统一认证码登录后导入会话 Cookie，即可同步整学期课表（支持单双周与 4 节连上，写入 12 节作息并推算开学日）。",
-      "version": "1.0.0",
+      "description": "重庆邮电大学教务在线（jwzx.cqupt.edu.cn）：在应用内打开教务在线，用统一认证码登录后导入会话 Cookie，即可同步学期课表（支持单双周与 4 节连上）、成绩查询、考试安排与学分要求进度。",
+      "version": "1.1.0",
       "maintainer": "社区贡献者",
       "category": "school",
       "capabilities": [
         {
           "id": "timetable",
           "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        },
+        {
+          "id": "credits",
+          "title": "学分查询"
         }
       ],
       "path": "packs/cqupt/standard.json"
@@ -1516,7 +1528,7 @@
       "id": "hzcu",
       "name": "浙大城市学院教务（正方 V9）",
       "description": "浙大城市学院正方 V9 教务：使用学号与密码自动登录，读取当前学年学期与校历并同步学期课表，查询成绩、考试安排与学分要求。",
-      "version": "1.1.0",
+      "version": "1.1.4",
       "maintainer": "toshangG",
       "category": "school",
       "capabilities": [
@@ -1539,7 +1551,7 @@
       ],
       "path": "packs/hzcu/standard.json",
       "extension": {
-        "version": "1.0.0",
+        "version": "1.0.1",
         "path": "packs/hzcu/extension.json",
         "capabilities": [
           "classrooms"
