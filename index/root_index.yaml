@@ -517,6 +517,10 @@ schools:
     name: "浙江经济职业技术学院"
     initial: "Z"
 
+  - id: "ZJGSU"
+    name: "浙江工商大学"
+    initial: "Z"
+
   - id: "CSUFT"
     name: "中南林业科技大学"
     initial: "Z"
