@@ -56,7 +56,7 @@ python3 pack.py check --all --base HEAD
 - **格式卫生**：UTF-8 无 BOM、LF 换行、两空格缩进、文件末尾单换行。存量包只做局部改动，避免无意义全库重排。
 - **路径与展示文案**：所有新增/修改的包文件、样例和索引均须在 `campus-packs/` 下（不要在仓库根目录生成 `packs/`、`cases/`、`index.json`）。`description` 面向终端用户展示，只写学校、登录方式与已支持能力，不要写「待客户端验收」等过程备注。
 - **标准包字段推荐顺序**：`protocol_version → id → name → description → version → maintainer → category → fields → defs → captcha_models → login → prepare → capabilities`（省略无用的可选段；能力顺序建议 `timetable`、`grades`、`exams`、`credits`、自定义记录）。
-- **索引生成**：索引汇总 `packs/*/standard.json` 与同目录可选的 `extension.json`。`catalog.json` 仅维护既有展示顺序与名称/简介覆盖例外，**新包默认无需修改 `catalog.json`**。
+- **索引生成**：索引汇总 `packs/*/standard.json` 与同目录可选的 `extension.json`。`catalog.json` 由维护者管理展示顺序、名称与简介覆盖，以及[独立 .cn 域名的网页登录登记](guides/web-login.md#使用独立-cn-域名的学校)。登记变化会列入 `indexChanges`，需单独复核并执行 `python3 pack.py index --write`。
   - 排序规则：`tool` 在前、`school` 在后；组内先按 `catalog.json` 的 `order` 排列，其余按 `id` 字典序追加。
   - 遇到 `index.json` 合并冲突时：先解决源包与 `catalog.json` 冲突，再执行 `python3 pack.py index --write`。
 - **版本与容量**：见 [边界与协作规则 §4](../boundaries-and-governance.md#4-版本体积与回退规则)。

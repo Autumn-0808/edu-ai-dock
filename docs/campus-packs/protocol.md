@@ -6,7 +6,9 @@
 
 ## 1. 目录索引 `index.json`
 
-由 `pack.py finish` 确定性生成。客户端读取 `{base}/campus-packs/index.json`，以下路径均相对于 `campus-packs/`。索引、每个标准包与每个拓展包分别不超过 **1 MiB**。兼容旧缓存和发布顺序见[集成维护](integration.md)。
+由 `pack.py` 确定性生成。客户端读取 `{base}/campus-packs/index.json`，以下路径均相对于 `campus-packs/`。索引、每个标准包与每个拓展包分别不超过 **1 MiB**。兼容旧缓存和发布顺序见[集成维护](integration.md)。
+
+可选顶层字段 `webLoginApprovals` 是按包 id 索引的 `{entry, target}` 地址对，缺省为空。仅用于[独立 .cn 域名的网页登录](guides/web-login.md#使用独立-cn-域名的学校)，不参与 `packs` 列表和版本比较。
 
 ```json
 {

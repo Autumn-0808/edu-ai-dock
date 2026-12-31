@@ -36,8 +36,8 @@
 | `campus-packs/packs/<id>/extension.json` | 功能包作者 | 按需，依赖同目录标准包 |
 | `campus-packs/examples/` | 集成维护者 | 虚构示例与跨端表达式用例，不进入分发索引 |
 | `campus-packs/cases/<id>/*.json` | 功能包作者 | 是（仅合成数据） |
-| `campus-packs/catalog.json` | 维护者 | 按需（仅存展示顺序与名称/简介例外，新包通常无需添加） |
-| `campus-packs/index.json` | `pack.py finish` | **禁止手改** |
+| `campus-packs/catalog.json` | 维护者 | 按需维护展示顺序、名称与简介覆盖及[网页登录地址登记](campus-packs/guides/web-login.md) |
+| `campus-packs/index.json` | `pack.py finish` 或 `pack.py index --write` | **禁止手改** |
 | `campus-packs/campus_expr.py` | 客户端集成方同步 | **禁止包作者修改** |
 | `index/root_index.yaml` | 脚本维护者 | 是（仅拾光脚本维护线） |
 | `resources/<ID>/*` | 脚本维护者 | 是（仅拾光脚本维护线） |
