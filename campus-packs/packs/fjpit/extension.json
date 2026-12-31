@@ -9,7 +9,7 @@
       "fields": [
         {
           "key": "studentId",
-          "label": "学号（需先在数字福信绑定宿舍）",
+          "label": "学号（免密查询，需先在数字福信绑定宿舍）",
           "kind": "text",
           "required": true
         }
@@ -21,17 +21,17 @@
         "swaeParam": "fn(cmd, acct, extra) { '{\"cmd\":\"' + cmd + '\",\"account\":\"' + acct + '\"' + extra + '}' }",
         "extractNum": "fn(s, key) { trim(regexFirst(s, '\"' + key + '\"\\\\s*:\\\\s*\"?(-?[0-9]+(?:\\\\.[0-9]+)?)\"?', 1)) }",
         "extractStr": "fn(s, key) { trim(regexFirst(s, '\"' + key + '\"\\\\s*:\\\\s*\"([^\"]*)\"', 1)) }",
-        "innerOk": "fn(b) { b != null && trim(str(b['result_'])) == 'true' && b['body'] != null && regexFirst(str(b['body']), '\"result\"\\\\s*:\\\\s*\"0\"', 0) != '' }",
+        "innerOk": "fn(b) { pick(b, ['result_']) == 'true' && regexFirst(pick(b, ['body']), '\"result\"\\\\s*:\\\\s*\"0\"', 0) != '' }",
         "existFlagOf": "fn(raw) { regexFirst(raw, '\"existflag\"\\\\s*:\\\\s*\"?([0-9]+)\"?', 1) }",
         "roomBlocks": "fn(raw) { let arr = regexFirst(raw, '(?s)\"roomlist\"\\\\s*:\\\\s*\\\\[((?:\\\\s*\\\\{(?:[^{}\\\\[\\\\]]|\\\\[[^\\\\]]*\\\\])*\\\\}\\\\s*,?)*)\\\\]', 1); len(arr) > 0 ? regexAll(arr, '(?s)\\\\{(?:[^{}\\\\[\\\\]]|\\\\[[^\\\\]]*\\\\])*\\\\}', 0) : [] }",
         "detailBlocks": "fn(rm, btype) { let dl = regexFirst(rm, '(?s)\"detaillist\"\\\\s*:\\\\s*\\\\[([^\\\\]]*)\\\\]', 1); filter(regexAll(dl, '(?s)\\\\{[^{}]*\\\\}', 0), fn(d) { trim(regexFirst(d, '\"businesstype\"\\\\s*:\\\\s*\"?([^\",}]*)\"?', 1)) == btype }) }",
         "indexMods": "fn(raw, accodes) { let parts = split(raw, '\"accode\"'); len(parts) > 1 ? flatMap(range(1, len(parts)), fn(i) { let p = parts[i]; let ac = regexFirst(p, '^\\\\s*:\\\\s*\"?([0-9]+)\"?', 1); let prevCds = regexAll(parts[i - 1], '\"collecdate\"\\\\s*:\\\\s*\"([^\"]*)\"', 1); let cd = len(prevCds) > 0 ? trim(prevCds[len(prevCds) - 1]) : ''; has(accodes, ac) ? [{ ac: ac, odd: extractNum(p, 'odd'), use: extractNum(p, 'todayuse'), updatedAt: cd, modstatus: extractStr(p, 'modstatus') }] : [] }) : [] }",
-        "checkUtility": "fn(b, idxRaw, btype, accodes) { let ok = innerOk(b); let raw = ok ? str(b['body']) : ''; let ef = existFlagOf(raw); let rooms = roomBlocks(raw); let badRoom = len(flatMap(rooms, fn(rm) { filter(detailBlocks(rm, btype), fn(d) { extractNum(d, 'odd') == '' }) })) > 0; let idxOk = regexFirst(idxRaw, '\"result\"\\\\s*:\\\\s*\"0\"', 0) != ''; let idxList = indexMods(idxRaw, accodes); let badIdx = len(filter(idxList, fn(m) { m['odd'] == '' })) > 0; ok && (ef == '2' ? !badRoom : (ef == '1' && idxOk && !badIdx)) }",
-        "utilityMessage": "fn(b) { let raw = b != null && b['body'] != null ? str(b['body']) : ''; existFlagOf(raw) == '0' ? '该学号暂未绑定宿舍，请前往「数字福信」App「办事中心 → 水电查询」完成宿舍号绑定后再试' : (b != null ? trim(str(b['message_'])) : '') }",
+        "checkUtility": "fn(b, idxRaw, btype, accodes) { let ok = innerOk(b); let raw = ok ? pick(b, ['body']) : ''; let ef = existFlagOf(raw); let rooms = roomBlocks(raw); let badRoom = len(flatMap(rooms, fn(rm) { filter(detailBlocks(rm, btype), fn(d) { extractNum(d, 'odd') == '' }) })) > 0; let idxOk = regexFirst(idxRaw, '\"result\"\\\\s*:\\\\s*\"0\"', 0) != ''; let idxList = indexMods(idxRaw, accodes); let badIdx = len(filter(idxList, fn(m) { m['odd'] == '' })) > 0; ok && (ef == '2' ? !badRoom : (ef == '1' && idxOk && !badIdx)) }",
+        "utilityMessage": "fn(b) { let raw = pick(b, ['body']); existFlagOf(raw) == '0' ? '该学号暂未绑定宿舍，请前往「数字福信」App「办事中心 → 水电查询」完成宿舍号绑定后再试' : pick(b, ['message_']) }",
         "formatRoom": "fn(s) { let parts = filter(map(split(trim(s), '_'), fn(p) { trim(p) }), fn(p) { len(p) > 0 }); len(parts) >= 3 ? parts[0] + ' · ' + join(map(range(1, len(parts)), fn(i) { parts[i] }), ' ') : join(parts, ' ') }",
         "formatStatus": "fn(s) { let t = trim(s); let c = trim(regexReplace(regexReplace(t, '^[0-9]+路[:：]\\\\s*', ''), '^第[一二三四五六七八九十0-9]+路\\\\s*', '')); len(c) > 0 ? c : t }",
         "formatTime": "fn(s) { let t = trim(s); let m = regexFirst(t, '^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})', 1); len(m) > 0 ? m : t }",
-        "parseUtilityRows": "fn(b, idxRaw, btype, accodes) { let raw = b != null && b['body'] != null ? str(b['body']) : ''; let ef = existFlagOf(raw); let rooms = roomBlocks(raw); let idxRv = extractStr(idxRaw, 'roomverify'); let idxRoom = extractStr(idxRaw, 'roomfullname'); let bindRoom = extractStr(raw, 'roomfullname'); let idxList = indexMods(idxRaw, accodes); ef == '2' && len(rooms) > 0 ? flatMap(rooms, fn(rm) { let rName = extractStr(rm, 'roomfullname'); let rVerify = extractStr(rm, 'roomverify'); let matchedIdx = len(rVerify) > 0 && rVerify == idxRv && len(idxList) > 0 ? idxList[0] : null; map(detailBlocks(rm, btype), fn(d) { let st = trim(regexFirst(d, '\"status\"\\\\s*:\\\\s*\"?([^\",}]*)\"?', 1)); let stText = matchedIdx != null && len(matchedIdx['modstatus']) > 0 ? formatStatus(matchedIdx['modstatus']) : (st == '1' ? '正常' : (st == '0' ? '异常/断供' : '')); { title: len(rName) > 0 ? formatRoom(rName) : rVerify, odd: extractNum(d, 'odd'), use: extractNum(d, 'use'), updatedAt: matchedIdx != null ? formatTime(matchedIdx['updatedAt']) : '', status: stText } }) }) : (ef == '1' ? map(idxList, fn(m) { { title: formatRoom(len(bindRoom) > 0 ? bindRoom : idxRoom), odd: m['odd'], use: m['use'], updatedAt: formatTime(m['updatedAt']), status: formatStatus(m['modstatus']) } }) : []) }"
+        "parseUtilityRows": "fn(b, idxRaw, btype, accodes) { let raw = pick(b, ['body']); let ef = existFlagOf(raw); let rooms = roomBlocks(raw); let idxRv = extractStr(idxRaw, 'roomverify'); let idxRoom = extractStr(idxRaw, 'roomfullname'); let bindRoom = extractStr(raw, 'roomfullname'); let idxList = indexMods(idxRaw, accodes); ef == '2' && len(rooms) > 0 ? flatMap(rooms, fn(rm) { let rName = extractStr(rm, 'roomfullname'); let rVerify = extractStr(rm, 'roomverify'); let matchedIdx = len(rVerify) > 0 && rVerify == idxRv && len(idxList) > 0 ? idxList[0] : null; map(detailBlocks(rm, btype), fn(d) { let st = trim(regexFirst(d, '\"status\"\\\\s*:\\\\s*\"?([^\",}]*)\"?', 1)); let stText = matchedIdx != null && len(matchedIdx['modstatus']) > 0 ? formatStatus(matchedIdx['modstatus']) : (st == '1' ? '正常' : (st == '0' ? '异常/断供' : '')); { title: len(rName) > 0 ? formatRoom(rName) : rVerify, odd: extractNum(d, 'odd'), use: extractNum(d, 'use'), updatedAt: matchedIdx != null ? formatTime(matchedIdx['updatedAt']) : '', status: stText } }) }) : (ef == '1' ? map(idxList, fn(m) { { title: formatRoom(len(bindRoom) > 0 ? bindRoom : idxRoom), odd: m['odd'], use: m['use'], updatedAt: formatTime(m['updatedAt']), status: formatStatus(m['modstatus']) } }) : []) }"
       },
       "prepare": [
         {
@@ -56,15 +56,9 @@
               ]
             ]
           },
-          "check": "innerOk(body) && regexFirst(str(body['body']), '\"existflag\"\\\\s*:\\\\s*\"?[12]\"?', 0) != ''",
+          "check": "innerOk(body) && regexFirst(pick(body, ['body']), '\"existflag\"\\\\s*:\\\\s*\"?[12]\"?', 0) != ''",
           "message": "utilityMessage(body)",
-          "error": "智能水电验证失败：请核对学号，并先前往「数字福信」App「办事中心 → 水电查询」完成宿舍号绑定",
-          "outputs": [
-            [
-              "bindExistFlag",
-              "existFlagOf(str(body['body']))"
-            ]
-          ]
+          "error": "智能水电验证失败：请核对学号，并先前往「数字福信」App「办事中心 → 水电查询」完成宿舍号绑定"
         },
         {
           "request": {
@@ -91,7 +85,7 @@
           "outputs": [
             [
               "indexBody",
-              "body != null && body['body'] != null ? str(body['body']) : ''"
+              "pick(body, ['body'])"
             ]
           ]
         }
