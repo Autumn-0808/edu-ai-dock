@@ -683,7 +683,15 @@
           "title": "学分查询"
         }
       ],
-      "path": "packs/fjpit/standard.json"
+      "path": "packs/fjpit/standard.json",
+      "extension": {
+        "version": "1.0.0",
+        "path": "packs/fjpit/extension.json",
+        "capabilities": [
+          "electricity",
+          "water"
+        ]
+      }
     },
     {
       "id": "hlju",
@@ -1756,5 +1764,11 @@
       ],
       "path": "packs/zjgsu/standard.json"
     }
-  ]
+  ],
+  "webLoginApprovals": {
+    "hniu": {
+      "entry": "https://ehall.hniu.cn/",
+      "target": "https://jw.hniu.cn/jsxsd/"
+    }
+  }
 }
