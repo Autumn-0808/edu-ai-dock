@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "version_id": "2026-12-27T06:38:26Z",
+  "version_id": "2026-12-31T11:42:29Z",
   "schools": [
     {
       "id": "AHCME",
@@ -2069,6 +2069,22 @@
       ]
     },
     {
+      "id": "ZJGSU",
+      "name": "浙江工商大学",
+      "initial": "Z",
+      "adapters": [
+        {
+          "adapter_id": "ZJGSU_01",
+          "adapter_name": "浙江工商大学ZJGSU",
+          "category": 2,
+          "asset_js_path": "resources/ZJGSU/zjgsu.js",
+          "import_url": "https://jwxt.zjgsu.edu.cn/jwglxt/xtgl/login_slogin.html",
+          "description": "正方教务课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表、作息节次与校历（学期开始日期和总周数）。导入前会二次确认。",
+          "maintainer": "xiaoku007"
+        }
+      ]
+    },
+    {
       "id": "CSUFT",
       "name": "中南林业科技大学",
       "initial": "Z",
@@ -2366,8 +2382,8 @@
           "adapter_name": "合肥经济学院HFUE",
           "category": 2,
           "asset_js_path": "resources/HFUE/hfue.js",
-          "import_url": "https://www.hfue.edu.cn/",
-          "description": "教务系统课表适配。登录后直接点导入即可，不需要手动进入课表页；脚本会自动读取学年学期、整学期课表与作息节次。导入前会二次确认。",
+          "import_url": "https://vpn.hfue.edu.cn:8443/http/webvpn1d1800074c8dbd59fe8bc5cfd2e64912/sso/lyiotlogin",
+          "description": "教务系统课表适配（经 WebVPN 访问）。打开后点「统一身份认证登录」，输入学号、密码并填写算术验证码登录；进入教务后点「个人课表查询」进入课表页，再点导入即可，无需手动读取接口。导入前会二次确认。",
           "maintainer": "Nexio课程表"
         }
       ]
