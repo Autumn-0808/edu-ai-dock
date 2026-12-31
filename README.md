@@ -63,6 +63,11 @@ python3 validate_pack.py
 python3 scripts/build_index.py
 ```
 
+## 开源致谢
+
+- 感谢 [拾光课程表适配仓库（ShiGuangSchedule/shiguang_warehouse）](https://github.com/ShiGuangSchedule/shiguang_warehouse) 的开源贡献：本仓库存量脚本库沿用了拾光导入桥约定，部分高校校园功能包在编写与核对解析规则（周次、节次、过滤与校历等）时也参考了拾光仓库中经社区验证的公开适配实现；相关参考均尊重上游归属并遵循各自开源许可。
+- 感谢所有提交新校适配、参与真机/接口实测、反馈问题与维护文档的社区贡献者。
+
 ## 隐私与免责声明
 
 - 请勿提交真实账号、密码、Cookie、票据、学号、姓名或真实课表/成绩数据；`campus-packs/cases/` 仅收录合成样例。
