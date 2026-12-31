@@ -4,11 +4,6 @@
   "capability": "classrooms",
   "stage": "rows",
   "package": "extension",
-  "context": {
-    "query": {
-      "date": "2026-12-30"
-    }
-  },
   "input": {
     "httpStatus": 200,
     "body": {

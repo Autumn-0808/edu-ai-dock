@@ -4,11 +4,6 @@
   "capability": "classrooms",
   "stage": "check",
   "package": "extension",
-  "context": {
-    "query": {
-      "date": "2026-12-30"
-    }
-  },
   "input": {
     "httpStatus": 200,
     "body": "<!doctype html><html><body><form action=\"/xtgl/login_slogin.html\"><input id=\"yhm\" name=\"yhm\"></form></body></html>"
