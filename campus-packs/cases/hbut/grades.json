@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "grades",
+  "capability": "grades",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "total": 1,
+      "results": [
+        {
+          "kcmc": "[10500024A]大学生劳动教育",
+          "kcbh": "10500024A",
+          "zhcj": "92",
+          "xf": "1",
+          "xfjd": "4.2",
+          "kcxz": "11",
+          "xnxq": "2026-2027-1"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "count": 1,
+    "items": [
+      {
+        "title": "大学生劳动教育",
+        "fields": {
+          "score": "92",
+          "credits": "1",
+          "type": "11",
+          "term": "2026-2027-1"
+        }
+      }
+    ]
+  }
+}

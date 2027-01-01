@@ -1498,6 +1498,36 @@
       "path": "packs/gupt/standard.json"
     },
     {
+      "id": "hbut",
+      "name": "湖北工业大学",
+      "description": "湖北工业大学综合教务管理系统（统一身份认证）：在「前往获取」中登录并导入 Cookie，自动读取当前学期并同步课表，查询成绩与考试安排。",
+      "version": "1.0.0",
+      "maintainer": "GaB",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/hbut/standard.json",
+      "extension": {
+        "version": "1.0.0",
+        "path": "packs/hbut/extension.json",
+        "capabilities": [
+          "classrooms"
+        ]
+      }
+    },
+    {
       "id": "hzcu",
       "name": "浙大城市学院教务（正方 V9）",
       "description": "浙大城市学院正方 V9 教务：使用学号与密码自动登录，读取当前学年学期与校历并同步学期课表，查询成绩、考试安排与学分要求。",
