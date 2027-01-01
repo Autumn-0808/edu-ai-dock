@@ -34,8 +34,7 @@
         "fields": {
           "group": "毕业学分要求",
           "required": "38.5",
-          "done": "85",
-          "match": "type"
+          "done": "85"
         }
       },
       {
@@ -43,8 +42,7 @@
         "fields": {
           "group": "毕业学分要求",
           "required": "4",
-          "done": "9",
-          "match": "type"
+          "done": "9"
         }
       },
       {
@@ -52,8 +50,7 @@
         "fields": {
           "group": "公选课学分要求",
           "required": "0",
-          "done": "13",
-          "match": "type"
+          "done": "13"
         }
       }
     ]
