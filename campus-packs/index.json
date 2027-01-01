@@ -1498,6 +1498,29 @@
       "path": "packs/gupt/standard.json"
     },
     {
+      "id": "gxust",
+      "name": "广西科技大学教务",
+      "description": "广西科技大学正方 V9 教务系统：学号密码自动登录，自动推断当前学年学期并按校历与节次作息同步整学期课表，支持全学期成绩与考试安排查询。",
+      "version": "1.0.0",
+      "maintainer": "sensen1234",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/gxust/standard.json"
+    },
+    {
       "id": "hfue",
       "name": "合肥经济学院教务（WebVPN）",
       "description": "合肥经济学院正方教务系统的 Cookie 模式功能包：在学校 WebVPN 内完成统一身份认证后导入会话 Cookie；支持当前学期课表、成绩查询与当前学期考试安排。",
