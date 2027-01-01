@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "electricity",
+  "package": "extension",
+  "capability": "electricity",
+  "stage": "rows",
+  "input": {
+    "body": {
+      "code_": "0",
+      "result_": "true",
+      "message_": "成功！",
+      "body": "{\"result\":\"0\",\"roomfullname\":\"西苑公寓2栋-301房间\",\"roomnum\":\"301\",\"roomverify\":\"103-2--301-301\",\"message\":\"操作成功\",\"modlist\":[{\"accode\":51101,\"blunum\":\"888888\",\"devicename\":\"电表\",\"price\":\"0.57\",\"odd\":\"12.30\",\"todayuse\":\"1.5\",\"weekuselist\":[{\"date\":\"12-30\",\"use\":1.5,\"dayuse\":1.5}],\"linestatus\":[{\"desc\":\"第一路一般送电\"}]}]}"
+    }
+  },
+  "expect": {
+    "count": 1,
+    "items": [
+      {
+        "title": "西苑公寓2栋-301房间",
+        "fields": {
+          "balance": "12.30",
+          "usage": "1.5"
+        }
+      }
+    ]
+  }
+}

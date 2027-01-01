@@ -1,11 +1,48 @@
 {
   "protocol_version": 2,
   "id": "hbut",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authProfiles": {
     "academic": {
       "mode": "standard",
       "label": "教务账号"
+    },
+    "living": {
+      "mode": "independent",
+      "label": "宿舍水电（学号）",
+      "fields": [
+        { "key": "xh", "label": "学号", "kind": "text" },
+        { "key": "xm", "label": "姓名（可留空）", "kind": "text", "required": false }
+      ],
+      "defs": {
+        "hbutRaw": "str(body['body'])",
+        "hbutVal": "fn(t, k) { regexFirst(t, '\"' + k + '\":\"?(-?[0-9.]+)', 1) }",
+        "hbutTxt": "fn(t, k) { regexFirst(t, '\"' + k + '\":\"([^\"]*)\"', 1) }"
+      },
+      "prepare": [
+        {
+          "request": {
+            "method": "POST",
+            "url": "'https://code.hbut.edu.cn/smartWaterAndElectricityService/SWAEServlet'",
+            "contentType": "application/x-www-form-urlencoded",
+            "headers": {
+              "Accept": "'application/json, text/plain, */*'"
+            },
+            "body": [
+              [
+                "param",
+                "'{\"cmd\":\"login\",\"account\":\"' + trim(xh) + '\",\"outid\":\"' + trim(xh) + '\"}'"
+              ],
+              ["customercode", "'2'"],
+              ["method", "'login'"],
+              ["command", "'JBSWaterElecService'"]
+            ]
+          },
+          "check": "str(body['code_']) == '0' && hbutVal(hbutRaw, 'result') == '0' && hbutTxt(hbutRaw, 'empname') != '' && (trim(xm) == '' || hbutTxt(hbutRaw, 'empname') == trim(xm))",
+          "error": "学号校验失败：请确认学号填写正确，且姓名（可留空）与本人姓名一致。",
+          "outputs": [["swName", "hbutTxt(hbutRaw, 'empname')"]]
+        }
+      ]
     }
   },
   "capabilities": [
@@ -145,6 +182,55 @@
           "key": "capacity",
           "label": "座位数",
           "expr": "trim(str(pick(row, ['zdskrnrs'])))"
+        }
+      ]
+    },
+    {
+      "id": "electricity",
+      "kind": "records",
+      "auth": "living",
+      "title": "宿舍电费",
+      "action": "查询电费",
+      "request": {
+        "method": "POST",
+        "url": "'https://code.hbut.edu.cn/smartWaterAndElectricityService/SWAEServlet'",
+        "contentType": "application/x-www-form-urlencoded",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'"
+        },
+        "body": [
+          [
+            "param",
+            "'{\"cmd\":\"h5_getstuindexpage\",\"account\":\"' + trim(xh) + '\",\"outid\":\"' + trim(xh) + '\"}'"
+          ],
+          ["customercode", "'2'"],
+          ["method", "'h5_getstuindexpage'"],
+          ["command", "'JBSWaterElecService'"]
+        ]
+      },
+      "check": "str(body['code_']) == '0' && hbutVal(hbutRaw, 'result') == '0'",
+      "message": "hbutTxt(hbutRaw, 'message')",
+      "error": "电费查询失败：请先在微信「i湖工」的智能水电里绑定宿舍房间后再查询。",
+      "rows": "map(filter(split(hbutRaw, '\"price\":\"'), fn(c, i) { i > 0 }), fn(c, i) { toMap([['room', hbutTxt(hbutRaw, 'roomfullname')], ['balance', hbutVal(c, 'odd')], ['price', regexFirst(c, '^([0-9.]+)', 1)], ['usage', hbutVal(c, 'todayuse')], ['meter', hbutTxt(c, 'blunum')]]) })",
+      "rowTitle": "row['room']",
+      "columns": [
+        {
+          "key": "balance",
+          "label": "余额（元）",
+          "expr": "row['balance']"
+        },
+        {
+          "label": "电价（元/度）",
+          "expr": "row['price']"
+        },
+        {
+          "key": "usage",
+          "label": "今日用量（kWh）",
+          "expr": "row['usage']"
+        },
+        {
+          "label": "表号",
+          "expr": "row['meter']"
         }
       ]
     }

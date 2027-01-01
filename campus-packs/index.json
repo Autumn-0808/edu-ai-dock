@@ -1520,10 +1520,11 @@
       ],
       "path": "packs/hbut/standard.json",
       "extension": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "path": "packs/hbut/extension.json",
         "capabilities": [
-          "classrooms"
+          "classrooms",
+          "electricity"
         ]
       }
     },
