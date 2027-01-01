@@ -48,37 +48,33 @@
       {
         "title": "毕业总学分要求（方案内表现）",
         "fields": {
-          "required": "100.001",
-          "done": "60.5001",
-          "group": "毕业学分要求",
-          "match": "__xyjc_taken__"
+          "required": "100",
+          "done": "60.5",
+          "group": "毕业学分要求"
         }
       },
       {
         "title": "示例通识必修",
         "fields": {
-          "required": "30.001",
-          "done": "30.8001",
-          "group": "示例通识课组",
-          "match": "__xyjc_taken__"
+          "required": "30",
+          "done": "30.8",
+          "group": "示例通识课组"
         }
       },
       {
         "title": "示例通识限选",
         "fields": {
-          "required": "10.001",
-          "done": "0.001",
-          "group": "示例通识课组",
-          "match": "__xyjc_taken__"
+          "required": "10",
+          "done": "0",
+          "group": "示例通识课组"
         }
       },
       {
         "title": "示例学科交叉课组",
         "fields": {
-          "required": "2.001",
-          "done": "2.001",
-          "group": "其他一级课组（无下级细分）",
-          "match": "__xyjc_taken__"
+          "required": "2",
+          "done": "2",
+          "group": "其他一级课组（无下级细分）"
         }
       }
     ]

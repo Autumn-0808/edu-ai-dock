@@ -31,7 +31,7 @@
     }
   ],
   "defs": {
-    "jwBase": "let o = regexFirst(trim(baseUrl), '^(https?://[^/]+)', 1); let u = regexFirst(trim(baseUrl), '^(https?://[^/]+/jwapp)(?:/|$)', 1); len(u) > 0 ? u : (len(o) > 0 ? o + '/jwapp' : 'https://deanservices.swpu.edu.cn/jwapp')",
+    "jwBase": "let o = regexFirst(trim(str(baseUrl)), '^(https://[^/]+)', 1); let u = regexFirst(trim(str(baseUrl)), '^(https://[^/]+/jwapp)(?:/|$)', 1); len(u) > 0 ? u : (len(o) > 0 ? o + '/jwapp' : 'https://deanservices.swpu.edu.cn/jwapp')",
     "activeTerm": "currentTerm",
     "termYear": "let p = split(str(activeTerm), '-'); (len(p) >= 2 && regexFirst(p[0], '^[0-9]{4}$', 0) != '' && regexFirst(p[1], '^[0-9]{4}$', 0) != '') ? p[0] + '-' + p[1] : str(academicTerm(today())['schoolYear'])",
     "termNo": "let p = split(str(activeTerm), '-'); (len(p) >= 3 && (p[2] == '1' || p[2] == '2' || p[2] == '3')) ? p[2] : str(academicTerm(today())['number'])",
@@ -43,9 +43,10 @@
     "isArray": "fn(v) { v == [] || (v != null && v != str(v) && substring(trim(str(v)), 0, 1) == '[') }",
     "isTimedExam": "fn(r) { let t = trim(str(r['KSSJAPLX'])); t == '01' || t == '1' }",
     "maxSlot": "let nums = map(timeSlotsList, fn(x) { int(x['number']) }); let mx = flatMap(range(1, 31), fn(n) { has(nums, n) && len(filter(nums, fn(v) { v > n })) == 0 ? [n] : [] }); len(mx) > 0 ? mx[0] : 30",
-    "authBase": "let u = regexFirst(trim(baseUrl), '^(https://[^/]+/jwapp/sys/jwauthapp)(?:/|$)', 1); len(u) > 0 ? u : 'https://deanservices.swpu.edu.cn/jwapp/sys/jwauthapp'",
+    "authBase": "let o = regexFirst(trim(str(baseUrl)), '^(https://[^/]+)', 1); len(o) > 0 ? o + '/jwapp/sys/jwauthapp' : 'https://deanservices.swpu.edu.cn/jwapp/sys/jwauthapp'",
     "captchaSignKey": "'bTe7uyEsmZ3UcIqeGUqYAR2NRKpM2uJr'",
-    "loginAesKey": "'r0aNwZvApKlj9C0r'"
+    "loginAesKey": "'r0aNwZvApKlj9C0r'",
+    "origin": "let o = regexFirst(trim(str(baseUrl)), '^(https://[^/]+)', 1); len(o) > 0 ? o : 'https://deanservices.swpu.edu.cn'"
   },
   "captcha_models": {
     "swpu": {
@@ -134,7 +135,7 @@
           "raw": true,
           "acceptHttpError": true
         },
-        "check": "httpStatus == 200 && contains(str(body), 'assets/js/app')",
+        "check": "regexFirst(trim(str(baseUrl)), '^https://[^/]+', 0) != '' && httpStatus == 200 && contains(str(body), 'assets/js/app')",
         "error": "教务登录页加载失败，请检查网络或教务地址",
         "outputs": [
           [
@@ -171,12 +172,12 @@
             "Accept": "'application/json, text/plain, */*'",
             "Referer": "trim(baseUrl)",
             "X-Requested-With": "'XMLHttpRequest'",
-            "Origin": "'https://deanservices.swpu.edu.cn'"
+            "Origin": "origin"
           },
           "body": [
             [
               "loginUserId",
-              "trim(username)"
+              "str(username)"
             ],
             [
               "loginPassword",
@@ -223,8 +224,8 @@
       }
     ],
     "success": "httpStatus == 200 && !contains(str(finalUrl), 'jwauthapp/login')",
-    "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : '登录失败，请检查学号或密码'",
-    "stop": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let ds = b['datas']; let m = str(pick(b, ['msg', 'message'])); (str(b['code']) == '0' && ds != null && str(ds['status']) == 'freeze') || contains(m, '登录失败') || contains(m, '密码错误') || contains(m, '锁定') || contains(m, '冻结')",
+    "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : ''",
+    "stop": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let ds = b['datas']; let m = str(pick(b, ['msg', 'message'])); (str(b['code']) == '0' && ds != null && str(ds['status']) == 'freeze') || contains(m, '密码错误') || contains(m, '密码不正确') || contains(m, '账号不存在') || contains(m, '锁定') || contains(m, '冻结')",
     "error": "登录失败：请检查学号/密码，或稍后重试",
     "sessionExpired": "httpStatus == 401 || httpStatus == 403 || contains(str(finalUrl), 'jwauthapp/login') || contains(str(body), 'jwauthapp/login')"
   },
@@ -234,11 +235,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/wdkb/modules/jshkcb/dqxnxq.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/wdkb/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -264,11 +264,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/wdkb/modules/xskcb/cxxljc.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/wdkb/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -302,11 +301,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/wdkb/modules/jshkcb/jc.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/wdkb/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -338,11 +336,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/wdkb/modules/xskcb/cxxszhxqkb.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/wdkb/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -389,11 +386,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/cjcx/modules/cjcx/xscjcx.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/cjcx/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -491,11 +487,10 @@
         "method": "POST",
         "url": "jwBase + '/sys/wdkwapp/api/wdks/queryMyExamArrangeMent.do'",
         "headers": {
-          "Cookie": "cookies",
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/wdkwapp/*default/index.do'",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -514,12 +509,12 @@
       "columns": [
         {
           "label": "考试时间",
-          "expr": "let ksrq = trim(str(row['KSRQ'])); let kssjms = trim(str(row['KSSJMS'])); let dIso = regexFirst(ksrq, '([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})', 1); let y = len(dIso) > 0 ? substring(dIso, 0, 4) : regexFirst(kssjms, '([0-9]{4})[-/年]', 1); let mo = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})-', 1) : regexFirst(kssjms, '[-/年]([0-9]{1,2})[-/月]', 1); let dy = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})$', 1) : regexFirst(kssjms, '[月/-]([0-9]{1,2})日?', 1); let hasD = len(y) == 4 && len(mo) > 0 && len(dy) > 0; let dClean = hasD ? (y + '-' + padStart(mo, 2, '0') + '-' + padStart(dy, 2, '0')) : ''; let show = trim(str(row['SHOWKSSJ'])); let sH = regexFirst(show, '^([0-9]{1,2}):[0-9]{2}', 1); let sM = regexFirst(show, '^[0-9]{1,2}:([0-9]{2})', 1); let sH2 = len(sH) > 0 ? sH : regexFirst(kssjms, '([0-9]{1,2}):[0-9]{2}', 1); let sM2 = len(sH) > 0 ? sM : regexFirst(kssjms, '[0-9]{1,2}:([0-9]{2})', 1); let eRaw = trim(str(row['JSSJ'])); let eH = regexFirst(eRaw, '^([0-9]{1,2}):[0-9]{2}', 1); let eM = regexFirst(eRaw, '^[0-9]{1,2}:([0-9]{2})', 1); let eH2 = len(eH) > 0 ? eH : regexFirst(kssjms, '[-~—–至到] *([0-9]{1,2}):[0-9]{2}', 1); let eM2 = len(eH) > 0 ? eM : regexFirst(kssjms, '[-~—–至到] *[0-9]{1,2}:([0-9]{2})', 1); let sMin = len(sH2) > 0 && len(sM2) > 0 ? int(sH2) * 60 + int(sM2) : -1; let eMin = len(eH2) > 0 && len(eM2) > 0 ? int(eH2) * 60 + int(eM2) : -1; let rangeOk = sMin >= 0 && eMin > sMin && eMin < 1440; let singleOk = sMin >= 15 && sMin + 120 < 1440; let timed = str(row['KSSJAPLX']) == '01' || str(row['KSSJAPLX']) == '1'; len(dClean) == 0 ? '时间未安排' : (timed ? (rangeOk ? (dClean + ' ' + padStart(str(int(sH2)), 2, '0') + ':' + sM2 + '-' + padStart(str(int(eH2)), 2, '0') + ':' + eM2) : (singleOk ? (dClean + ' ' + padStart(str(int(sH2)), 2, '0') + ':' + sM2) : (dClean + ' 时间待定'))) : (dClean + ' 时间待定'))",
+          "expr": "let d = trim(str(row['KSRQ'])); let s = trim(str(row['SHOWKSSJ'])); let e = trim(str(row['JSSJ'])); let t = regexFirst(trim(str(row['KSSJMS'])), '([0-9]{2}:[0-9]{2})', 1); (isTimedExam(row) && len(s) > 0 && len(e) > 0) ? (d + ' ' + s + '-' + e) : (len(t) > 0 ? (d + ' ' + t) : (d != '' ? d : trim(str(row['KSSJMS']))))",
           "key": "time"
         },
         {
           "label": "时间类型",
-          "expr": "let ksrq = trim(str(row['KSRQ'])); let kssjms = trim(str(row['KSSJMS'])); let t = regexFirst(kssjms, '([0-9]{1,2}:[0-9]{2})', 1); let hh = len(t) > 0 ? int(regexFirst(kssjms, '([0-9]{1,2}):[0-9]{2}', 1)) : -1; let mm = len(t) > 0 ? int(regexFirst(kssjms, '[0-9]{1,2}:([0-9]{2})', 1)) : -1; let midnightPlaceholder = hh >= 0 && (hh * 60 + mm) < 15; let hasD = ksrq != '' || regexFirst(kssjms, '[0-9]{4}年[0-9]{1,2}月', 0) != ''; str(row['KSSJAPLX']) == '01' ? '考试时间' : (!hasD ? '未安排' : (midnightPlaceholder || t == '' ? '仅日期' : '截止时间'))",
+          "expr": "let ksrq = trim(str(row['KSRQ'])); let kssjms = trim(str(row['KSSJMS'])); let t = regexFirst(kssjms, '([0-9]{1,2}:[0-9]{2})', 1); let hh = len(t) > 0 ? int(regexFirst(kssjms, '([0-9]{1,2}):[0-9]{2}', 1)) : -1; let mm = len(t) > 0 ? int(regexFirst(kssjms, '[0-9]{1,2}:([0-9]{2})', 1)) : -1; let midnightPlaceholder = hh >= 0 && (hh * 60 + mm) < 15; let hasD = ksrq != '' || regexFirst(kssjms, '[0-9]{4}年[0-9]{1,2}月', 0) != ''; isTimedExam(row) ? '考试时间' : (!hasD ? '未安排' : (midnightPlaceholder || t == '' ? '仅日期' : '截止时间'))",
           "key": "timeKind"
         },
         {
@@ -534,7 +529,7 @@
         },
         {
           "label": "考试类型",
-          "expr": "let timed = str(row['KSSJAPLX']) == '01' || str(row['KSSJAPLX']) == '1'; let b = regexFirst(str(row['KSDM_DISPLAY']), '学期 *([^（]+)（', 1); let clean = trim(replace(b, '\"', '')); let short = substring(clean, 0, 2) == '课程' ? substring(clean, 2) : clean; timed ? (len(short) > 0 ? short : '考试') : '结业考核'",
+          "expr": "let raw = trim(str(row['KSDM_DISPLAY'])); let b = regexFirst(raw, '学期\\s*([^（(]+)[（(]', 1); b != '' ? trim(replace(b, '\"', '')) : (isTimedExam(row) ? '课程考试' : (len(raw) > 0 || len(trim(str(row['KSSJMS']))) > 0 ? '课程考核' : ''))",
           "key": "examName"
         },
         {
@@ -547,7 +542,7 @@
         },
         {
           "label": "考试说明",
-          "expr": "let timed = str(row['KSSJAPLX']) == '01' || str(row['KSSJAPLX']) == '1'; let kssjms = trim(str(row['KSSJMS'])); let ksrq = trim(str(row['KSRQ'])); let dIso = regexFirst(ksrq, '([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})', 1); let mo = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})-', 1) : regexFirst(kssjms, '[-/年]([0-9]{1,2})[-/月]', 1); let dy = len(dIso) > 0 ? regexFirst(dIso, '-([0-9]{1,2})$', 1) : regexFirst(kssjms, '[月/-]([0-9]{1,2})日?', 1); let datePrefix = len(mo) > 0 && len(dy) > 0 ? (str(int(mo)) + '月' + str(int(dy)) + '日 ') : ''; let show = trim(str(row['SHOWKSSJ'])); let jssj = trim(str(row['JSSJ'])); let t1 = regexFirst(kssjms, '([0-9]{1,2}:[0-9]{2})', 1); let t2 = len(t1) > 0 ? t1 : regexFirst(show, '^([0-9]{1,2}:[0-9]{2})', 1); let t3 = len(t2) > 0 ? t2 : regexFirst(jssj, '^([0-9]{1,2}:[0-9]{2})', 1); let h = len(t3) > 0 ? regexFirst(t3, '^([0-9]{1,2}):', 1) : ''; let m = len(t3) > 0 ? regexFirst(t3, ':([0-9]{2})$', 1) : ''; let hm = len(h) > 0 && len(m) > 0 ? padStart(str(int(h)), 2, '0') + ':' + m : ''; let p = trim(str(pick(row, ['KSSM']))); let p2 = trim(str(pick(row, ['PKSM']))); let extra = len(p) > 0 ? p : p2; timed ? (len(extra) > 0 ? ('笔试考试 ｜ ' + extra) : '笔试考试') : (len(hm) > 0 ? (datePrefix + hm + ' 截止') : '截止时间待通知')",
+          "expr": "let p = trim(pick(row, ['KSSM', 'PKSM'])); isTimedExam(row) ? p : (len(trim(str(row['KSSJMS']))) > 0 ? ('考核截止时间：' + trim(str(row['KSSJMS'])) + (len(p) > 0 ? ' ｜ ' + p : '')) : p)",
           "key": "note"
         },
         {
@@ -580,8 +575,7 @@
               "Accept": "'application/json, text/javascript, */*; q=0.01'",
               "X-Requested-With": "'XMLHttpRequest'",
               "Referer": "jwBase + '/sys/xyjctjapp/*default/index.do'",
-              "Cookie": "cookies",
-              "Origin": "'https://deanservices.swpu.edu.cn'",
+              "Origin": "origin",
               "Accept-Language": "'zh-CN,zh;q=0.9'"
             },
             "body": [
@@ -614,8 +608,7 @@
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/xyjctjapp/*default/index.do'",
-          "Cookie": "cookies",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -638,7 +631,7 @@
         ],
         "acceptHttpError": true
       },
-      "check": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; httpStatus == 200 && str(b['code']) == '0' && f != null && f['children'] != null && len(f['children']) > 0",
+      "check": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; httpStatus == 200 && str(b['code']) == '0' && f != null && isArray(f['children'])",
       "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (contains(str(finalUrl), 'jwauthapp/login') ? '登录状态已失效，请重新登录后重试' : '未获取到学业监测课组数据')",
       "error": "学业监测学分数据请求失败，请重新登录后重试",
       "rows": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; let ch = f == null ? null : f['children']; let list = ch == null ? [] : ch; let totalR = f != null && f['creditsRequired'] != null ? f['creditsRequired'] : 0; let totalD = f != null && f['creditsTaken'] != null ? f['creditsTaken'] : 0; let head = [{'grp': '毕业学分要求', 'title': '毕业总学分要求（方案内表现）', 'req': totalR, 'done': totalD}]; let hasSub = flatMap(list, fn(g) { let gn = trim(str(g['name'])); let sub = g['children'] == null ? [] : g['children']; len(sub) > 0 ? flatMap(sub, fn(s) { [{'grp': gn, 'title': trim(str(s['name'])), 'req': s['creditsRequired'], 'done': s['creditsTaken']}] }) : [] }); let noSub = flatMap(list, fn(g) { let gn = trim(str(g['name'])); let sub = g['children'] == null ? [] : g['children']; len(sub) == 0 ? [{'grp': '其他一级课组（无下级细分）', 'title': gn, 'req': g['creditsRequired'], 'done': g['creditsTaken']}] : [] }); flatMap([head, hasSub, noSub], fn(part) { part })",
@@ -646,23 +639,18 @@
       "columns": [
         {
           "label": "要求学分",
-          "expr": "let r = row['req']; let s = trim(str(r == null ? 0 : r)); contains(s, '.') ? s + '001' : s + '.001'",
+          "expr": "let v = row['req']; let s = trim(str(v == null ? 0 : v)); s",
           "key": "required"
         },
         {
           "label": "已修学分",
-          "expr": "let d = row['done']; let s = trim(str(d == null ? 0 : d)); contains(s, '.') ? s + '001' : s + '.001'",
+          "expr": "let v = row['done']; let s = trim(str(v == null ? 0 : v)); s",
           "key": "done"
         },
         {
           "label": "类别",
           "expr": "trim(str(row['grp']))",
           "key": "group"
-        },
-        {
-          "label": "匹配标识",
-          "expr": "'__xyjc_taken__'",
-          "key": "match"
         }
       ]
     },
@@ -680,8 +668,7 @@
               "Accept": "'application/json, text/javascript, */*; q=0.01'",
               "X-Requested-With": "'XMLHttpRequest'",
               "Referer": "jwBase + '/sys/xyjctjapp/*default/index.do'",
-              "Cookie": "cookies",
-              "Origin": "'https://deanservices.swpu.edu.cn'",
+              "Origin": "origin",
               "Accept-Language": "'zh-CN,zh;q=0.9'"
             },
             "body": [
@@ -714,8 +701,7 @@
           "Accept": "'application/json, text/javascript, */*; q=0.01'",
           "X-Requested-With": "'XMLHttpRequest'",
           "Referer": "jwBase + '/sys/xyjctjapp/*default/index.do'",
-          "Cookie": "cookies",
-          "Origin": "'https://deanservices.swpu.edu.cn'",
+          "Origin": "origin",
           "Accept-Language": "'zh-CN,zh;q=0.9'"
         },
         "body": [
@@ -738,7 +724,7 @@
         ],
         "acceptHttpError": true
       },
-      "check": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; httpStatus == 200 && str(b['code']) == '0' && f != null && f['children'] != null && len(f['children']) > 0",
+      "check": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; httpStatus == 200 && str(b['code']) == '0' && f != null && isArray(f['children'])",
       "message": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let m = trim(pick(b, ['msg', 'message'])); len(m) > 0 ? m : (contains(str(finalUrl), 'jwauthapp/login') ? '登录状态已失效，请重新登录后重试' : '未获取到学业监测课组数据')",
       "error": "学业监测课程数据请求失败，请重新登录后重试",
       "rows": "let b = body != null && body != str(body) && substring(trim(str(body)), 0, 1) == '{' ? body : toMap([]); let d = b['datas']; let n = d == null ? null : d['queryXyzhbx']; let f = n == null ? null : n['fanbx']; let ch = f == null ? null : f['children']; let list = ch == null ? [] : ch; let rawLeaves = flatMap(list, fn(g0) { let p0 = trim(str(g0['name'])); let c1 = g0['children'] == null ? [] : g0['children']; len(c1) == 0 ? [{'node': g0, 'path': p0}] : flatMap(c1, fn(g1) { let p1 = p0 + ' / ' + trim(str(g1['name'])); let c2 = g1['children'] == null ? [] : g1['children']; len(c2) == 0 ? [{'node': g1, 'path': p1}] : flatMap(c2, fn(g2) { let p2 = p1 + ' / ' + trim(str(g2['name'])); let c3 = g2['children'] == null ? [] : g2['children']; len(c3) == 0 ? [{'node': g2, 'path': p2}] : flatMap(c3, fn(g3) { [{'node': g3, 'path': p2 + ' / ' + trim(str(g3['name']))}] }) }) }) }); let valid = filter(rawLeaves, fn(it) { let nd = it['node']; let cs = nd['data'] == null ? [] : nd['data']; let rq = nd['creditsRequired'] == null ? '0' : trim(str(nd['creditsRequired'])); len(cs) > 0 || (regexFirst(rq, '^[0-9.]+$', 0) != '' && rq != '0' && rq != '0.0') }); map(valid, fn(it) { let nd = it['node']; let cs = nd['data'] == null ? [] : nd['data']; let lines = map(cs, fn(c) { let kc = trim(str(c['KCM'] == null ? '' : c['KCM'])); let xf = trim(str(c['XF'] == null ? '' : c['XF'])); let st = trim(str(c['ZT_DISPLAY'] == null ? '' : c['ZT_DISPLAY'])); let cj = trim(str(c['CJ'] == null ? '' : c['CJ'])); let stFull = (st != '' ? st : '未修读') + (cj != '' ? '，成绩 ' + cj : '') + (xf != '' ? '，' + xf + ' 学分' : ''); kc + ' ｜ ' + stFull }); {'title': trim(str(nd['name'])), 'path': it['path'], 'req': nd['creditsRequired'] == null ? 0 : nd['creditsRequired'], 'done': nd['creditsTaken'] == null ? 0 : nd['creditsTaken'], 'pass': str(nd['passed']) == 'true' ? 'true' : 'false', 'courseText': len(lines) > 0 ? join(lines, '\\n') : '暂无课程数据'} })",
