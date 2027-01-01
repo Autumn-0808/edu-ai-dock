@@ -1664,14 +1664,26 @@
     {
       "id": "tjra",
       "name": "天津仁爱学院教务（正方 V9）",
-      "description": "天津仁爱学院正方 V9 教务：登录教务网页后导入 Cookie，自动匹配当前学年学期并按校历同步整学期课表与节次作息。",
-      "version": "1.0.0",
+      "description": "天津仁爱学院正方 V9 教务：登录教务网页后导入 Cookie，自动匹配当前学年学期并按校历同步整学期课表与节次作息，支持成绩、考试安排与学分进度查询。",
+      "version": "1.1.0",
       "maintainer": "NexioSchedule",
       "category": "school",
       "capabilities": [
         {
           "id": "timetable",
           "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        },
+        {
+          "id": "credits",
+          "title": "学分查询"
         }
       ],
       "path": "packs/tjra/standard.json"
