@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "sections",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "kbList": [
+        {
+          "kcmc": "示例课丙",
+          "kch": "C",
+          "jxbmc": "示例课丙-01",
+          "xm": "示例教师丙",
+          "cdmc": "示例楼303",
+          "xqmc": "北校区",
+          "xqj": "1",
+          "jcor": "第3-4节",
+          "zcd": "第1-8周,10周"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "count": 1,
+    "items": [
+      {
+        "name": "示例课丙",
+        "code": "C",
+        "group": "示例课丙-01",
+        "teacher": "示例教师丙",
+        "room": "示例楼303",
+        "sections": [3, 4],
+        "note": "北校区",
+        "day": 1,
+        "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 10]
+      }
+    ]
+  }
+}
