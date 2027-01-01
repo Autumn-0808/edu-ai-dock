@@ -2,8 +2,8 @@
   "protocol_version": 2,
   "id": "tjra",
   "name": "天津仁爱学院教务（正方 V9）",
-  "description": "天津仁爱学院正方 V9 教务：登录教务网页后导入 Cookie，自动匹配当前学年学期并按校历同步整学期课表与节次作息。",
-  "version": "1.0.0",
+  "description": "天津仁爱学院正方 V9 教务：登录教务网页后导入 Cookie，自动匹配当前学年学期并按校历同步整学期课表与节次作息，支持成绩、考试安排与学分进度查询。",
+  "version": "1.1.0",
   "maintainer": "NexioSchedule",
   "category": "school",
   "fields": [
@@ -203,6 +203,218 @@
         "candidates": "fallbackTerms",
         "maxTries": 4
       }
+    },
+    {
+      "id": "grades",
+      "kind": "records",
+      "title": "成绩查询",
+      "action": "查询成绩",
+      "request": {
+        "method": "POST",
+        "url": "jwBase + '/cjcx/cjcx_cxXsgrcj.html?doType=query&gnmkdm=N305005'",
+        "headers": {
+          "Cookie": "cookie",
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "jwBase + '/cjcx/cjcx_cxDgXscj.html?gnmkdm=N305005'"
+        },
+        "body": [
+          [
+            "xnm",
+            "''"
+          ],
+          [
+            "xqm",
+            "''"
+          ],
+          [
+            "queryModel.showCount",
+            "str(pageSize)"
+          ],
+          [
+            "queryModel.currentPage",
+            "str(page)"
+          ],
+          [
+            "queryModel.sortName",
+            "''"
+          ],
+          [
+            "queryModel.sortOrder",
+            "'asc'"
+          ]
+        ],
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && hasRows(body, 'items')",
+      "message": "str(pick(body, ['msg', 'message']))",
+      "error": "成绩查询失败：请确认教务登录状态后重试",
+      "rows": "body['items']",
+      "rowTitle": "trim(str(pick(row, ['kcmc', 'kch'])))",
+      "columns": [
+        {
+          "label": "成绩",
+          "expr": "trim(str(pick(row, ['cj', 'bfzcj'])))",
+          "key": "score"
+        },
+        {
+          "label": "绩点",
+          "expr": "trim(str(pick(row, ['jd', 'xfjd'])))"
+        },
+        {
+          "label": "学分",
+          "expr": "trim(str(pick(row, ['xf'])))",
+          "key": "credits"
+        },
+        {
+          "label": "学期",
+          "expr": "let xn = trim(str(pick(row, ['xnmmc', 'xnm']))); let xq = trim(str(pick(row, ['xqmmc', 'xqm']))); len(xn) > 0 ? xn + ' ' + xq : xq",
+          "key": "term"
+        },
+        {
+          "label": "课程性质",
+          "expr": "trim(str(pick(row, ['kcxzmc', 'kcxzdm'])))",
+          "key": "type"
+        },
+        {
+          "label": "考试性质",
+          "expr": "trim(str(pick(row, ['ksxz'])))"
+        },
+        {
+          "label": "教师",
+          "expr": "trim(str(pick(row, ['jsxm'])))"
+        }
+      ],
+      "pagination": {
+        "size": 100,
+        "total": "let t = pick(body, ['totalResult', 'totalCount']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
+        "maxPages": 20
+      }
+    },
+    {
+      "id": "exams",
+      "kind": "records",
+      "title": "考试安排",
+      "action": "查询考试安排",
+      "request": {
+        "method": "POST",
+        "url": "jwBase + '/kwgl/kscx_cxXsksxxIndex.html?doType=query&gnmkdm=N358105'",
+        "headers": {
+          "Cookie": "cookie",
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "jwBase + '/kwgl/kscx_cxXsksxxIndex.html?gnmkdm=N358105'"
+        },
+        "body": [
+          [
+            "xnm",
+            "xnmValue"
+          ],
+          [
+            "xqm",
+            "xqmValue"
+          ],
+          [
+            "isXs",
+            "'true'"
+          ],
+          [
+            "queryModel.showCount",
+            "str(pageSize)"
+          ],
+          [
+            "queryModel.currentPage",
+            "str(page)"
+          ],
+          [
+            "queryModel.sortName",
+            "''"
+          ],
+          [
+            "queryModel.sortOrder",
+            "'asc'"
+          ]
+        ],
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && hasRows(body, 'items')",
+      "message": "str(pick(body, ['msg', 'message']))",
+      "error": "考试安排查询失败：请确认教务登录状态后重试",
+      "rows": "body['items']",
+      "rowTitle": "trim(str(pick(row, ['kcmc', 'ksmc'])))",
+      "columns": [
+        {
+          "label": "考试",
+          "expr": "trim(str(pick(row, ['ksmc', 'ksfs'])))",
+          "key": "examName"
+        },
+        {
+          "label": "时间",
+          "expr": "regexReplace(regexReplace(trim(str(pick(row, ['kssj']))), '\\\\(', ' '), '\\\\)', '')",
+          "key": "time"
+        },
+        {
+          "label": "地点",
+          "expr": "trim(str(pick(row, ['cdmc', 'cdxqmc'])))",
+          "key": "location"
+        },
+        {
+          "label": "备注",
+          "expr": "trim(str(pick(row, ['sksj', 'jxdd'])))"
+        }
+      ],
+      "pagination": {
+        "size": 100,
+        "total": "let t = pick(body, ['totalResult', 'totalresult']); regexFirst(trim(t), '^[0-9]+$', 0) != '' ? int(trim(t)) : 0",
+        "maxPages": 5
+      }
+    },
+    {
+      "id": "credits",
+      "kind": "records",
+      "title": "学分查询",
+      "action": "查询学分进度",
+      "request": {
+        "method": "GET",
+        "url": "jwBase + '/cjcx/cjcx_cxXsxftj.html'",
+        "headers": {
+          "Cookie": "cookie",
+          "X-Requested-With": "'XMLHttpRequest'",
+          "Accept": "'application/json, text/javascript, */*; q=0.01'",
+          "Referer": "jwBase + '/cjcx/cjcx_cxDgXscj.html?gnmkdm=N305005'"
+        },
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && isArray(body)",
+      "error": "学分统计查询失败：请确认教务登录状态后重试",
+      "rows": "body",
+      "rowTitle": "trim(str(pick(row, ['kcxzmc'])))",
+      "columns": [
+        {
+          "label": "分组",
+          "expr": "let kc = trim(str(pick(row, ['kcxzmc']))); contains(kc, '公共选修') || contains(kc, '公选') ? '公选课学分要求' : '毕业学分要求'",
+          "key": "group"
+        },
+        {
+          "label": "要求学分",
+          "expr": "trim(str(pick(row, ['fxxf'])))",
+          "key": "required"
+        },
+        {
+          "label": "获得学分",
+          "expr": "trim(str(pick(row, ['tgxf'])))",
+          "key": "done"
+        },
+        {
+          "label": "未通过学分",
+          "expr": "trim(str(pick(row, ['wtgxf'])))"
+        },
+        {
+          "label": "匹配维度",
+          "expr": "'type'",
+          "key": "match"
+        }
+      ]
     }
   ]
 }
