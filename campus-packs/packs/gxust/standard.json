@@ -34,7 +34,7 @@
   ],
   "defs": {
     "year": "str(academicTerm(today())['year'])",
-    "termNo": "academicTerm(today(), 0, 1)['number'] == 1 ? '3' : '12'",
+    "termNo": "academicTerm(today())['number'] == 1 ? '3' : '12'",
     "xnmValue": "year",
     "xqmValue": "termNo",
     "termName": "xnmValue + '-' + xqmValue",
@@ -195,14 +195,14 @@
       "maxSections": "min(max(len(timeSlotList), 12), 30)",
       "startDate": "trim(str(semesterStartDate))",
       "timeSlots": "timeSlotList",
-      "rows": "hasRows(body, 'kbList') ? filter(body['kbList'], fn(r) { len(trim(str(pick(r, ['kcmc'])))) > 0 && regexFirst(trim(str(pick(r, ['xqj']))), '^[1-7]$', 0) != '' && parseSections(pick(r, ['jcor', 'jcs', 'jc'])) != null && len(weeksOf(pick(r, ['zcd']))) > 0 }) : []",
+      "rows": "hasRows(body, 'kbList') ? filter(body['kbList'], fn(r) { len(trim(str(pick(r, ['kcmc'])))) > 0 && regexFirst(trim(str(pick(r, ['xqj']))), '^[1-7]$', 0) != '' && parseSections(pick(r, ['jcs', 'jcor', 'jc'])) != null && len(weeksOf(pick(r, ['zcd']))) > 0 }) : []",
       "row": {
         "name": "trim(str(pick(row, ['kcmc'])))",
         "code": "trim(str(pick(row, ['kcbh', 'kch', 'kch_id'])))",
         "group": "trim(str(pick(row, ['jxbmc', 'jxb_id'])))",
         "teacher": "trim(str(pick(row, ['xm', 'jsxm'])))",
         "room": "trim(str(pick(row, ['cdmc', 'cdbh'])))",
-        "sections": "parseSections(pick(row, ['jcor', 'jcs', 'jc']))",
+        "sections": "parseSections(pick(row, ['jcs', 'jcor', 'jc']))",
         "note": "trim(str(pick(row, ['xqmc'])))",
         "day": "let d = trim(str(pick(row, ['xqj']))); regexFirst(d, '^[1-7]$', 0) != '' ? int(d) : 0",
         "weeks": "weeksOf(pick(row, ['zcd']))"
@@ -355,7 +355,7 @@
         },
         {
           "label": "地点",
-          "expr": "pick(row, ['cdmc', 'cdxqmc'])",
+          "expr": "let room = trim(str(pick(row, ['cdmc']))); let xq = trim(str(pick(row, ['cdxqmc']))); len(room) > 0 ? (len(xq) > 0 ? xq + ' ' + room : room) : xq",
           "key": "location"
         },
         {
