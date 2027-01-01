@@ -9,7 +9,7 @@
       "code_": "0",
       "result_": "true",
       "message_": "成功！",
-      "body": "{\"result\":\"0\",\"roomfullname\":\"西苑公寓2栋-301房间\",\"roomnum\":\"301\",\"message\":\"操作成功\",\"modlist\":[]}"
+      "body": "{\"result\":\"0\",\"roomfullname\":\"示例公寓1栋-101房间\",\"roomnum\":\"101\",\"message\":\"操作成功\",\"modlist\":[]}"
     }
   },
   "expect": {

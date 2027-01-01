@@ -8,23 +8,23 @@
     "body": {
       "data": [
         {
-          "kcmc": "<span style=\"color:red\">高等数学（一）-1</span>",
-          "kcbh": "21000001A",
-          "jxbmc": "高等数学-1理论班",
-          "tmc": "张吉超",
-          "croommc": "工1A-002",
-          "kcxz": "学科基础课",
+          "kcmc": "<span style=\"color:red\">示例课程甲</span>",
+          "kcbh": "DEMO1001",
+          "jxbmc": "示例课程甲-01",
+          "tmc": "示例教师甲",
+          "croommc": "示例楼A101",
+          "kcxz": "示例课程性质",
           "xingqi": 1,
           "djc": 1,
           "zcstr": "7,8,9,10"
         },
         {
-          "kcmc": "[10500024A]大学生劳动教育",
-          "kcbh": "10500024A",
-          "jxbmc": "劳动教育-1班",
-          "tmc": "甲,(,乙,)",
-          "croommc": "2-004",
-          "kcxz": "通识教育必修课",
+          "kcmc": "[DEMO1002]示例课程乙",
+          "kcbh": "DEMO1002",
+          "jxbmc": "示例课程乙-01",
+          "tmc": "示例教师乙,(,示例教师丙,)",
+          "croommc": "示例楼B202",
+          "kcxz": "示例课程性质",
           "xingqi": 3,
           "djc": 5,
           "zcstr": "12-14,16-17"
@@ -47,22 +47,39 @@
     "count": 2,
     "items": [
       {
-        "name": "高等数学（一）-1",
-        "code": "21000001A",
+        "name": "示例课程甲",
+        "code": "DEMO1001",
         "day": 1,
-        "sections": [1, 1],
-        "weeks": [7, 8, 9, 10],
-        "teacher": "张吉超",
-        "room": "工1A-002"
+        "sections": [
+          1,
+          1
+        ],
+        "weeks": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "teacher": "示例教师甲",
+        "room": "示例楼A101"
       },
       {
-        "name": "大学生劳动教育",
-        "code": "10500024A",
+        "name": "示例课程乙",
+        "code": "DEMO1002",
         "day": 3,
-        "sections": [5, 5],
-        "weeks": [12, 13, 14, 16, 17],
-        "teacher": "甲、乙",
-        "room": "2-004"
+        "sections": [
+          5,
+          5
+        ],
+        "weeks": [
+          12,
+          13,
+          14,
+          16,
+          17
+        ],
+        "teacher": "示例教师乙、示例教师丙",
+        "room": "示例楼B202"
       }
     ]
   }

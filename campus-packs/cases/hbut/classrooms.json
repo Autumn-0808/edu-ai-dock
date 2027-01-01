@@ -8,7 +8,11 @@
     "term": "2026-2027-1",
     "startDate": "2026-08-31",
     "totalWeeks": 22,
-    "query": { "date": "2026-12-31", "building": "2", "periods": "3-4" }
+    "query": {
+      "date": "2026-12-31",
+      "building": "2",
+      "periods": "3-4"
+    }
   },
   "input": {
     "httpStatus": 200,
@@ -21,13 +25,13 @@
       "totalPages": 1,
       "results": [
         {
-          "id": "301",
-          "jsbh": "工1A-003",
-          "jsmc": "工1A-003",
+          "id": "A101",
+          "jsbh": "示例教室A101",
+          "jsmc": "示例教室A101",
           "jslx": "05",
           "jxldm": "2",
-          "jxlmc": "工1",
-          "xqmc": "本部",
+          "jxlmc": "示例教学楼",
+          "xqmc": "示例校区",
           "xqdm": "1",
           "zdskrnrs": 120,
           "szlc": "3",
@@ -36,27 +40,28 @@
           "jsglbmmc": "教务处"
         },
         {
-          "id": "302",
-          "jsbh": "工1A-004（VR实验室）",
-          "jsmc": "工1A-004（VR实验室）",
+          "id": "A102",
+          "jsbh": "示例教室A102（VR实验室）",
+          "jsmc": "示例教室A102（VR实验室）",
           "jslx": "12",
           "jxldm": "2",
-          "jxlmc": "工1",
-          "xqmc": "本部",
+          "jxlmc": "示例教学楼",
+          "xqmc": "示例校区",
           "xqdm": "1",
           "zdskrnrs": 120,
           "sfqy": "1",
           "jyzt": "1",
-          "jsglbmmc": "教务处"
+          "jsglbmmc": "教务处",
+          "szlc": "3"
         },
         {
-          "id": "303",
-          "jsbh": "工1B-201",
-          "jsmc": "工1B-201",
+          "id": "A103",
+          "jsbh": "示例教室A103",
+          "jsmc": "示例教室A103",
           "jslx": "16",
           "jxldm": "2",
-          "jxlmc": "工1",
-          "xqmc": "本部",
+          "jxlmc": "示例教学楼",
+          "xqmc": "示例校区",
           "xqdm": "1",
           "zdskrnrs": 60,
           "szlc": "2",
@@ -71,29 +76,29 @@
     "count": 3,
     "items": [
       {
-        "title": "工1A-003",
+        "title": "示例教室A101",
         "fields": {
-          "campus": "本部",
-          "building": "工1",
+          "campus": "示例校区",
+          "building": "示例教学楼",
           "floor": "3",
           "usage": "多媒体",
           "capacity": "120"
         }
       },
       {
-        "title": "工1A-004（VR实验室）",
+        "title": "示例教室A102（VR实验室）",
         "fields": {
-          "campus": "本部",
-          "building": "工1",
+          "campus": "示例校区",
+          "building": "示例教学楼",
           "usage": "专业实验室",
           "capacity": "120"
         }
       },
       {
-        "title": "工1B-201",
+        "title": "示例教室A103",
         "fields": {
-          "campus": "本部",
-          "building": "工1",
+          "campus": "示例校区",
+          "building": "示例教学楼",
           "floor": "2",
           "usage": "智慧多媒体",
           "capacity": "60"
