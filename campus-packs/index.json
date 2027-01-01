@@ -1371,8 +1371,8 @@
       "id": "cqupt",
       "name": "重庆邮电大学教务",
       "description": "重庆邮电大学教务在线（jwzx.cqupt.edu.cn）：在应用内打开教务在线，用统一认证码登录后导入会话 Cookie，即可同步学期课表（支持单双周与 4 节连上）、成绩查询、考试安排与学分要求进度。",
-      "version": "1.1.0",
-      "maintainer": "社区贡献者",
+      "version": "1.0.0",
+      "maintainer": "Tyler3374",
       "category": "school",
       "capabilities": [
         {
