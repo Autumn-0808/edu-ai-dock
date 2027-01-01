@@ -1498,6 +1498,29 @@
       "path": "packs/gupt/standard.json"
     },
     {
+      "id": "hfue",
+      "name": "合肥经济学院教务（WebVPN）",
+      "description": "合肥经济学院正方教务系统的 Cookie 模式功能包：在学校 WebVPN 内完成统一身份认证后导入会话 Cookie；支持当前学期课表、成绩查询与当前学期考试安排。",
+      "version": "1.0.0",
+      "maintainer": "社区贡献者",
+      "category": "school",
+      "capabilities": [
+        {
+          "id": "timetable",
+          "title": "学期课表"
+        },
+        {
+          "id": "grades",
+          "title": "成绩查询"
+        },
+        {
+          "id": "exams",
+          "title": "考试安排"
+        }
+      ],
+      "path": "packs/hfue/standard.json"
+    },
+    {
       "id": "hzcu",
       "name": "浙大城市学院教务（正方 V9）",
       "description": "浙大城市学院正方 V9 教务：使用学号与密码自动登录，读取当前学年学期与校历并同步学期课表，查询成绩、考试安排与学分要求。",
