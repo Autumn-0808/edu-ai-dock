@@ -1,0 +1,241 @@
+{
+  "protocol_version": 2,
+  "id": "hbut",
+  "name": "湖北工业大学",
+  "description": "湖北工业大学综合教务管理系统（统一身份认证）：在「前往获取」中登录并导入 Cookie，自动读取当前学期并同步课表，查询成绩与考试安排。",
+  "version": "1.0.0",
+  "maintainer": "GaB",
+  "category": "school",
+  "fields": [
+    {
+      "key": "cookie",
+      "label": "教务 Cookie（在「前往获取」中登录统一身份认证后导入）",
+      "kind": "secret",
+      "required": true,
+      "group": "账号配置"
+    },
+    {
+      "key": "baseUrl",
+      "label": "教务系统地址（保持默认，点「前往获取」完成统一身份认证）",
+      "kind": "url",
+      "required": true,
+      "default": "https://jwxt.hbut.edu.cn",
+      "group": "教务设置"
+    }
+  ],
+  "defs": {
+    "base": "trim(str(baseUrl))",
+    "cleanName": "fn(s) { let t = stripTags(trim(str(s))); regexReplace(t, '^\\[[^\\]]*\\]', '') }",
+    "cleanTeacher": "fn(s) { let t = stripTags(trim(str(s))); let parts = split(t, ','); let cleaned = map(parts, fn(p) { trim(regexReplace(p, '[()]', '')) }); join(filter(cleaned, fn(p) { len(p) > 0 }), '、') }",
+    "timeSlotList": "['08:20-09:05','09:10-09:55','10:15-11:00','11:05-11:50','14:00-14:45','14:50-15:35','15:55-16:40','16:45-17:30','18:30-19:15','19:20-20:05','20:10-20:55']"
+  },
+  "prepare": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/xsd/xsdcjcx/getCurrentXnxq'",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Cookie": "trim(cookie)"
+        },
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && len(str(pick(body, ['data']))) > 0 && len(trim(str(body['data']))) > 0",
+      "message": "len(trim(str(pick(body, ['msg'])))) > 0 ? str(pick(body, ['msg'])) : '读取当前学期失败：请在「前往获取」中重新登录统一身份认证并导入教务 Cookie'",
+      "error": "读取当前学期失败：请在「前往获取」中重新登录统一身份认证并导入教务 Cookie",
+      "outputs": [
+        [
+          "term",
+          "trim(str(body['data']))"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/api/getZclistByXnxq?xnxq=' + urlEncode(term) + '&role=&userId=&xqid=1'",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Cookie": "trim(cookie)"
+        },
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && len(str(pick(body, ['data']))) > 0 && body['data']['zclist'] != null && len(body['data']['zclist']) > 0",
+      "error": "读取校历失败，请稍后重试",
+      "outputs": [
+        [
+          "totalWeeks",
+          "len(body['data']['zclist'])"
+        ],
+        [
+          "startDate",
+          "let z = filter(body['data']['zclist'], fn(r) { str(r['zc']) == '1' }); len(z) > 0 ? substring(trim(str(z[0]['minrq'])), 0, 10) : ''"
+        ]
+      ]
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/xsd/pkgl/xskb/queryKbForXsd?xnxq=' + urlEncode(term)",
+        "headers": {
+          "Cookie": "trim(cookie)"
+        },
+        "raw": true,
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && len(regexFirst(body, 'id\\s*=\\s*[\"\\']xhid[\"\\']', 0)) > 0",
+      "error": "课表页面结构异常，请稍后重试",
+      "outputs": [
+        [
+          "xhid",
+          "trim(regexFirst(body, 'id\\s*=\\s*[\"\\']xhid[\"\\'][^>]*value\\s*=\\s*[\"\\']([^\"\\']+)', 1))"
+        ]
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": "学期课表",
+      "action": "同步课表",
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/xsd/pkgl/xskb/sdpkkbList?xnxq=' + urlEncode(term) + '&xhid=' + urlEncode(xhid) + '&xqdm=1&zdzc=&zxzc=&xskbxslx=0'",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Cookie": "trim(cookie)",
+          "Referer": "base + '/admin/xsd/pkgl/xskb/queryKbForXsd?xnxq=' + urlEncode(term)"
+        },
+        "acceptHttpError": true
+      },
+      "once": true,
+      "probe": false,
+      "mergeAdjacent": true,
+      "check": "httpStatus == 200 && len(str(pick(body, ['data']))) > 0",
+      "message": "len(trim(str(pick(body, ['msg'])))) > 0 ? str(pick(body, ['msg'])) : '课表读取失败：Cookie 可能已失效，请重新登录后导入'",
+      "error": "课表读取失败：Cookie 可能已失效，请重新登录后导入",
+      "term": "term",
+      "startDate": "trim(str(startDate))",
+      "totalWeeks": "int(totalWeeks)",
+      "maxSections": "11",
+      "timeSlots": "timeSlotList",
+      "rows": "filter(body['data'], fn(r) { len(regexFirst(trim(str(pick(r, ['xingqi']))), '^[1-7]$', 0)) > 0 && len(trim(str(pick(r, ['kcmc'])))) > 0 })",
+      "row": {
+        "name": "cleanName(pick(row, ['kcmc']))",
+        "code": "trim(str(pick(row, ['kcbh'])))",
+        "group": "trim(str(pick(row, ['jxbmc'])))",
+        "teacher": "cleanTeacher(pick(row, ['tmc']))",
+        "room": "trim(str(pick(row, ['croommc'])))",
+        "sections": "let n = int(trim(str(pick(row, ['djc'])))); n >= 1 && n <= 11 ? [n, n] : null",
+        "note": "trim(str(pick(row, ['kcxz'])))",
+        "day": "int(trim(str(pick(row, ['xingqi']))))",
+        "weeks": "weekRanges(str(pick(row, ['zcstr'])))"
+      }
+    },
+    {
+      "id": "grades",
+      "kind": "records",
+      "title": "成绩查询",
+      "action": "查询成绩",
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/xsd/xsdcjcx/xsdQueryXscjList?fxbz=0&gridtype=jqgrid'",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Cookie": "trim(cookie)",
+          "Referer": "base + '/admin/xsd/xsdcjcx/qbcjcx'"
+        },
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && len(str(pick(body, ['results']))) > 0",
+      "message": "len(trim(str(pick(body, ['msg'])))) > 0 ? str(pick(body, ['msg'])) : '成绩查询失败：Cookie 可能已失效，请重新登录后导入'",
+      "error": "成绩查询失败：Cookie 可能已失效，请重新登录后导入",
+      "rows": "body['results']",
+      "rowTitle": "cleanName(pick(row, ['kcmc']))",
+      "pagination": {
+        "size": 100,
+        "total": "int(pick(body, ['total']))",
+        "maxPages": 20
+      },
+      "columns": [
+        {
+          "label": "课程",
+          "expr": "cleanName(pick(row, ['kcmc']))"
+        },
+        {
+          "label": "成绩",
+          "expr": "trim(str(pick(row, ['zhcj'])))",
+          "key": "score"
+        },
+        {
+          "label": "学分",
+          "expr": "trim(str(pick(row, ['xf'])))",
+          "key": "credits"
+        },
+        {
+          "label": "绩点",
+          "expr": "trim(str(pick(row, ['xfjd'])))"
+        },
+        {
+          "label": "课程性质",
+          "expr": "trim(str(pick(row, ['kcxz'])))",
+          "key": "type"
+        },
+        {
+          "label": "学期",
+          "expr": "trim(str(pick(row, ['xnxq'])))",
+          "key": "term"
+        }
+      ]
+    },
+    {
+      "id": "exams",
+      "kind": "records",
+      "title": "考试安排",
+      "action": "查询考试",
+      "request": {
+        "method": "GET",
+        "url": "base + '/admin/xsd/kwglXsdKscx/ajaxXsksList?gridtype=jqgrid'",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Cookie": "trim(cookie)",
+          "Referer": "base + '/admin/xsd/kwglXsdKscx'"
+        },
+        "acceptHttpError": true
+      },
+      "check": "httpStatus == 200 && len(str(pick(body, ['results']))) > 0",
+      "message": "len(trim(str(pick(body, ['msg'])))) > 0 ? str(pick(body, ['msg'])) : '考试查询失败：Cookie 可能已失效，请重新登录后导入'",
+      "error": "考试查询失败：Cookie 可能已失效，请重新登录后导入",
+      "rows": "body['results']",
+      "rowTitle": "trim(str(pick(row, ['kcmc'])))",
+      "columns": [
+        {
+          "label": "考试",
+          "expr": "trim(str(pick(row, ['kcmc'])))",
+          "key": "examName"
+        },
+        {
+          "label": "时间",
+          "expr": "trim(str(pick(row, ['kssj'])))",
+          "key": "time"
+        },
+        {
+          "label": "地点",
+          "expr": "trim(str(pick(row, ['jsmc'])))",
+          "key": "location"
+        },
+        {
+          "label": "座位号",
+          "expr": "trim(str(pick(row, ['zwh'])))",
+          "key": "seat"
+        },
+        {
+          "label": "备注",
+          "expr": "trim(trim(str(pick(row, ['ksfs']))) + ' ' + str(pick(row, ['kspcmc'])))",
+          "key": "note"
+        }
+      ]
+    }
+  ]
+}

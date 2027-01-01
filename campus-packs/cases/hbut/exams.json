@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "exams",
+  "capability": "exams",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "total": 1,
+      "results": [
+        {
+          "kcmc": "大学英语-1",
+          "jsmc": "3-306",
+          "kssj": "2027-01-04 09:00~11:00",
+          "zwh": "8",
+          "ksfs": "笔试",
+          "kspcmc": "2026-2027-1期末考试"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "count": 1,
+    "items": [
+      {
+        "title": "大学英语-1",
+        "fields": {
+          "examName": "大学英语-1",
+          "time": "2027-01-04 09:00~11:00",
+          "location": "3-306",
+          "seat": "8",
+          "note": "笔试 2026-2027-1期末考试"
+        }
+      }
+    ]
+  }
+}

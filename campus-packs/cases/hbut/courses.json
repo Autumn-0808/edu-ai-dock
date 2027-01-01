@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "id": "courses",
+  "capability": "timetable",
+  "stage": "rows",
+  "input": {
+    "httpStatus": 200,
+    "body": {
+      "data": [
+        {
+          "kcmc": "<span style=\"color:red\">高等数学（一）-1</span>",
+          "kcbh": "21000001A",
+          "jxbmc": "高等数学-1理论班",
+          "tmc": "张吉超",
+          "croommc": "工1A-002",
+          "kcxz": "学科基础课",
+          "xingqi": 1,
+          "djc": 1,
+          "zcstr": "7,8,9,10"
+        },
+        {
+          "kcmc": "[10500024A]大学生劳动教育",
+          "kcbh": "10500024A",
+          "jxbmc": "劳动教育-1班",
+          "tmc": "甲,(,乙,)",
+          "croommc": "2-004",
+          "kcxz": "通识教育必修课",
+          "xingqi": 3,
+          "djc": 5,
+          "zcstr": "12-14,16-17"
+        },
+        {
+          "kcmc": "",
+          "xingqi": 0,
+          "djc": 1,
+          "zcstr": "1"
+        }
+      ]
+    }
+  },
+  "context": {
+    "term": "2026-2027-1",
+    "totalWeeks": 22,
+    "startDate": "2026-08-31"
+  },
+  "expect": {
+    "count": 2,
+    "items": [
+      {
+        "name": "高等数学（一）-1",
+        "code": "21000001A",
+        "day": 1,
+        "sections": [1, 1],
+        "weeks": [7, 8, 9, 10],
+        "teacher": "张吉超",
+        "room": "工1A-002"
+      },
+      {
+        "name": "大学生劳动教育",
+        "code": "10500024A",
+        "day": 3,
+        "sections": [5, 5],
+        "weeks": [12, 13, 14, 16, 17],
+        "teacher": "甲、乙",
+        "room": "2-004"
+      }
+    ]
+  }
+}
